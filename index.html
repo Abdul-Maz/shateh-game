@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>السؤال الشاطح ❓</title>
+<meta name="description" content="لعبة كشتة: واحد من الشلة يجاوب على سؤال مختلف… اكتشفوه!">
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--sky:#dff2ff;--sky2:#bfe6ff;--ink:#173a52;--blue:#0b7fc4;--blue2:#075f94;--gold:#f2b705;--red:#c62828;--card:#ffffff;--line:#bcdcf2}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
+ background:linear-gradient(180deg,var(--sky2) 0%,var(--sky) 240px,#f4fbff 100%);min-height:100dvh}
+.wrap{max-width:620px;margin:0 auto;padding:14px 14px 96px}
+h1{font-size:40px;margin:6px 0 0;text-align:center;font-weight:900}
+.slogan{text-align:center;font-weight:800;color:var(--blue2);margin:4px 0 0;font-size:18px}
+.credit{text-align:center;color:#5b7d94;margin:2px 0 10px;font-size:13px;direction:ltr}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 3px 10px rgba(11,90,140,.10)}
+.card h2{margin:0 0 10px;font-size:23px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;font-size:21px;font-weight:800;cursor:pointer;margin:9px 0;font-family:inherit;min-height:60px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.primary{background:var(--blue);color:#fff}
+.gold{background:var(--gold);color:#3a2c00}
+.soft{background:#e6f4fd;color:var(--blue2);border:2px solid var(--line)}
+.danger{background:var(--red);color:#fff}
+input,textarea{width:100%;padding:15px;font-size:20px;border:2px solid var(--line);border-radius:14px;margin:6px 0 12px;font-family:inherit;background:#fff;text-align:center;color:var(--ink)}
+textarea{text-align:right;min-height:84px;resize:vertical}
+label{font-weight:800}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{flex:1 1 auto;padding:13px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;min-height:54px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#exitBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-start:10px;z-index:60;background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-size:17px;font-weight:900;cursor:pointer;display:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.codeBig{font-size:56px;font-weight:900;letter-spacing:8px;text-align:center;direction:ltr;margin:6px 0;color:var(--blue2)}
+.players{list-style:none;margin:8px 0;padding:0}
+.players li{display:flex;align-items:center;gap:8px;background:#f0f8fe;border:2px solid var(--line);border-radius:14px;padding:11px 13px;margin:7px 0;font-size:19px;font-weight:700}
+.players li .grow{flex:1}
+.players li.out{opacity:.45}
+.badge{background:var(--gold);color:#3a2c00;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:900}
+.done{color:#1e8a3c;font-weight:900}
+.wait{color:#8aa5b8;font-weight:700}
+.mini{border:0;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.mini.skip{background:#fff3cd;color:#7a5b00;border:2px solid #f0d98c}
+.mini.remove{background:#fde3e3;color:var(--red);border:2px solid #f3b8b8}
+.qcard{background:linear-gradient(135deg,#0b7fc4,#075f94);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;margin:12px 0}
+.qcard .qlabel{font-size:16px;opacity:.85;font-weight:700}
+.qcard .qtext{font-size:27px;font-weight:900;line-height:1.5;margin-top:6px}
+.answers{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.answerCard{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;font-size:21px;font-weight:700;text-align:center}
+.answerCard .who{font-size:15px;color:#5b7d94;font-weight:800;margin-top:6px}
+.answerCard.odd{border-color:var(--gold);background:#fff9e0}
+.voteBtn{display:block;width:100%;text-align:right;background:#fff;border:3px solid var(--line);border-radius:16px;padding:16px;font-size:21px;font-weight:800;cursor:pointer;margin:8px 0;font-family:inherit;min-height:62px;color:var(--ink)}
+.voteBtn.sel{border-color:var(--blue);background:#e6f4fd}
+.bigCenter{text-align:center;font-size:22px;font-weight:800;line-height:1.7}
+.huge{font-size:64px;text-align:center;margin:10px 0}
+.standings{list-style:none;margin:8px 0;padding:0}
+.standings li{display:flex;gap:8px;align-items:center;background:#f0f8fe;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:7px 0;font-size:20px;font-weight:800}
+.standings .pts{margin-inline-start:auto;background:var(--blue);color:#fff;border-radius:999px;padding:3px 14px}
+.standings li.first{background:#fff6d6;border-color:var(--gold)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 6px;text-align:center}
+.podium .col{flex:1;max-width:150px}
+.podium .bar{border-radius:14px 14px 0 0;color:#fff;font-weight:900;font-size:30px;display:flex;align-items:center;justify-content:center}
+.podium .pname{font-weight:900;font-size:19px;margin-bottom:4px;word-break:break-word}
+details.how{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 16px;margin:12px 0}
+details.how summary{font-size:19px;font-weight:900;cursor:pointer;padding:10px 0}
+details.how ol{font-size:18px;line-height:1.9;margin:4px 0 12px;padding-inline-start:22px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;z-index:80;background:#173a52;color:#fff;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:800;text-align:center;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.modalBack{position:fixed;inset:0;background:rgba(10,40,60,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
+.modal p{font-size:21px;font-weight:800;line-height:1.6}
+#qrBox{display:flex;justify-content:center;margin:10px 0}
+#qrBox img,#qrBox canvas{border:8px solid #fff;border-radius:12px;box-shadow:0 2px 10px rgba(11,90,140,.18)}
+.muted{color:#5b7d94;font-size:16px;text-align:center}
+.banner{width:100%;height:auto;display:block;border-radius:20px}
+.nameRow{display:flex;gap:8px;align-items:center}
+.nameRow input{flex:1}
+.nameRow .del{flex:0 0 auto;width:52px;height:56px;border-radius:14px;border:2px solid #f3b8b8;background:#fde3e3;color:var(--red);font-size:22px;font-weight:900;cursor:pointer;margin-bottom:12px}
+@media (min-width:700px){
+ .wrap{max-width:860px;padding:22px 22px 100px}
+ h1{font-size:52px}.slogan{font-size:21px}
+ .answers{grid-template-columns:1fr 1fr}
+ .qcard .qtext{font-size:32px}
+ .btn{font-size:23px}
+}
+@media (min-width:900px) and (orientation:landscape){
+ .wrap{max-width:1020px}
+ .answers{grid-template-columns:1fr 1fr 1fr}
+ .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+}
+</style>
+</head>
+<body>
+<button id="exitBtn" type="button">خروج ✕</button>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="modalBack" id="modalBack">
+  <div class="modal">
+    <p id="modalText"></p>
+    <button class="btn danger" id="modalYes" type="button">إيه، خروج</button>
+    <button class="btn soft" id="modalNo" type="button">لا، أكمّل اللعب</button>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= بنك الأسئلة =================
+   كل زوج: [سؤال الشلة، سؤال الشاطح المختلف قليلًا] */
+const BANK = {
+daily:{label:"يوميات",pairs:[
+["وش أول شي تسويه إذا صحيت من النوم؟","وش آخر شي تسويه قبل ما تنام؟"],
+["كم مرة تشرب قهوة باليوم؟","كم مرة تشرب شاهي باليوم؟"],
+["وش تسوي إذا علّق جوالك؟","وش تسوي إذا خلص شحن جوالك؟"],
+["متى تطلع من البيت للدوام عادة؟","متى ترجع البيت من الدوام عادة؟"],
+["وش أكثر تطبيق تفتحه بجوالك؟","وش آخر تطبيق فتحته بجوالك؟"],
+["إذا تأخر عليك أحد بالموعد وش تسوي؟","إذا تأخرت أنت على موعد وش تقول؟"],
+["وش تلبس عادة إذا طلعت مشوار سريع؟","وش تلبس عادة إذا رحت عزيمة؟"],
+["كم ساعة تنام بالليل عادة؟","كم ساعة تقضيها على جوالك باليوم؟"],
+["وش أول شي تشيّك عليه إذا ركبت سيارتك؟","وش أول شي تسويه إذا وصلت وجهتك؟"],
+["إذا نسيت مفتاحك برا البيت وش تسوي؟","إذا نسيت جوالك بالبيت وش تسوي؟"],
+["وش تسوي إذا جاك اتصال من رقم غريب؟","وش تسوي إذا جاك اتصال وأنت مشغول؟"],
+["متى آخر مرة غسلت سيارتك؟","متى آخر مرة سوّيت صيانة لسيارتك؟"],
+["وش أكثر شي يزعجك بالزحمة؟","وش أكثر شي يزعجك بالدوام؟"],
+["إذا انقطعت الكهرباء بالبيت وش تسوي؟","إذا انقطع النت بالبيت وش تسوي؟"],
+["وش تشتري عادة من البقالة إذا مريتها؟","وش تشتري عادة من الصيدلية إذا مريتها؟"],
+["كم مرة تتمرن بالأسبوع؟","كم مرة تطلع تتمشى بالأسبوع؟"],
+["وش تسوي بأول يوم إجازة؟","وش تسوي بآخر يوم إجازة؟"],
+["إذا صحيت بدري عن موعدك وش تسوي؟","إذا نمت عن موعدك وش تسوي؟"],
+["وش أكثر غرض تضيّعه دايمًا؟","وش أكثر غرض تنساه إذا سافرت؟"],
+["متى تشرب أول قهوة بيومك؟","متى تشرب آخر قهوة بيومك؟"],
+["وش تسوي إذا ملّيت بالبيت؟","وش تسوي إذا ملّيت بالدوام؟"],
+["كم منبه تحط عشان تصحى؟","كم مرة تأجل المنبه عادة؟"],
+["وش أول شي تفتحه إذا مسكت جوالك؟","وش آخر شي تشيّك عليه بجوالك قبل تنام؟"],
+["إذا جاك ضيف فجأة وش تقدم له؟","إذا رحت ضيف عند أحد وش تاخذ معك؟"],
+["وش أكثر شي تنساه إذا طلعت من البيت؟","وش أكثر شي ترجع للبيت عشانه؟"],
+["إذا تعطلت سيارتك بالطريق وش أول خطوة؟","إذا بنشر كفر سيارتك وش أول خطوة؟"]
+]},
+food:{label:"أكل",pairs:[
+["وش فطورك المفضل؟","وش عشاك المفضل؟"],
+["كم ملعقة سكر تحط بالشاهي؟","كم ملعقة سكر تحط بالقهوة؟"],
+["وش أحلى أكلة تسويها أمك؟","وش أحلى أكلة تعرف تسويها أنت؟"],
+["إذا طلبت برجر وش تطلب معه؟","إذا طلبت بيتزا وش تطلب معها؟"],
+["وش مشروبك المفضل مع الكبسة؟","وش مشروبك المفضل مع الشاورما؟"],
+["كم مرة تاكل من مطعم بالأسبوع؟","كم مرة تطبخ بالبيت بالأسبوع؟"],
+["وش الحلى اللي ما تقاومه؟","وش الأكلة المالحة اللي ما تقاومها؟"],
+["إذا عزمت الشلة وش تطلب لهم؟","إذا عزمت أهلك وش تطبخ لهم؟"],
+["وش تاكل إذا جعت نص الليل؟","وش تاكل إذا صحيت جوعان؟"],
+["كم تحب الشطة بأكلك من ١٠؟","كم تحب الحلى بعد الأكل من ١٠؟"],
+["وش أول شي تاكله بالبوفيه المفتوح؟","وش آخر شي تاكله بالبوفيه المفتوح؟"],
+["وش أكلة تتمنى تتعلم طبخها؟","وش أكلة تتمنى ما تاكلها أبدًا؟"],
+["إذا رحت كوفي وش تطلب عادة؟","إذا رحت محل عصير وش تطلب عادة؟"],
+["وش مكون ما تستغني عنه بالمطبخ؟","وش بهار ما تستغني عنه بالطبخ؟"],
+["كم كوب ماء تشرب باليوم؟","كم كوب قهوة تشرب باليوم؟"],
+["وش أحلى فاكهة عندك؟","وش أحلى خضار عندك؟"],
+["إذا سويت شوي بالكشتة وش أول شي تشويه؟","إذا سويت فطور بالكشتة وش أول شي تسويه؟"],
+["تفضل كبسة لحم ولا دجاج؟ وليش باختصار","تفضل مندي لحم ولا دجاج؟ وليش باختصار"],
+["وش أكلة طفولتك المفضلة؟","وش حلى طفولتك المفضل؟"],
+["إذا دخلت سوبرماركت جوعان وش تشتري؟","إذا دخلت مخبز وش أول شي تاخذه؟"],
+["وش مشروبك إذا كنت تعبان؟","وش مشروبك إذا كنت مبسوط؟"],
+["كم مرة تاكل تمر باليوم؟","كم حبة تمر تاكل مع القهوة؟"],
+["وش أحلى مطعم جربته مؤخرًا؟","وش أسوأ مطعم جربته مؤخرًا؟"],
+["إذا طبخت بيض وش تسوي معه؟","إذا طبخت فول وش تسوي معه؟"],
+["وش الأكلة اللي تطلبها إذا ما عرفت وش تاكل؟","وش الأكلة اللي تطبخها إذا ما عرفت وش تطبخ؟"],
+["تحب القهوة العربية ولا المختصة؟ وش طلبك؟","تحب الشاهي الأحمر ولا الأخضر؟ وش طلبك؟"]
+]},
+travel:{label:"سفر",pairs:[
+["وش أول مدينة ودك تزورها؟","وش آخر مدينة زرتها؟"],
+["كم يوم تكفيك الإجازة عادة؟","كم يوم أطول إجازة أخذتها؟"],
+["وش أول شي تسويه إذا وصلت فندقك؟","وش آخر شي تسويه قبل تطلع من الفندق؟"],
+["تفضل تسافر بالطيارة ولا السيارة؟ وليش","تفضل تسافر لحالك ولا مع الشلة؟ وليش"],
+["وش أهم شي تحطه بشنطتك؟","وش شي دايمًا تنساه بشنطتك؟"],
+["إذا رحت البحر وش أول نشاط تسويه؟","إذا رحت البر وش أول نشاط تسويه؟"],
+["وش أجمل مكان زرته بحياتك؟","وش مكان ودك ترجع له مرة ثانية؟"],
+["كم ساعة أطول رحلة طيران ركبتها؟","كم ساعة أطول مشوار سيارة سقته؟"],
+["وش تشتري هدايا إذا سافرت؟","وش تشتري لنفسك إذا سافرت؟"],
+["إذا ضيعت الطريق بمدينة غريبة وش تسوي؟","إذا ضيعت جوالك بمدينة غريبة وش تسوي؟"],
+["تفضل الفندق ولا الشقة إذا سافرت؟","تفضل تسكن وسط المدينة ولا على البحر؟"],
+["وش أول أكلة تجربها إذا سافرت بلد جديد؟","وش أول مكان تزوره إذا سافرت بلد جديد؟"],
+["متى تحجز تذاكرك عادة قبل السفر؟","متى تحزم شنطتك عادة قبل السفر؟"],
+["وش وجهة أحلامك اللي ما رحت لها؟","وش وجهة رحت لها وما عاد تكررها؟"],
+["إذا تأخرت طيارتك وش تسوي بالمطار؟","إذا وصلت المطار بدري وش تسوي؟"],
+["كم مرة سافرت برا المملكة؟","كم مرة سافرت داخل المملكة سياحة؟"],
+["وش نشاط تحبه بالسفر أكثر شي؟","وش نشاط تتجنبه بالسفر؟"],
+["إذا رحت الطائف وش تسوي؟","إذا رحت أبها وش تسوي؟"],
+["وش تاخذ معك إذا رحت كشتة برية؟","وش تاخذ معك إذا رحت طلعة بحر؟"],
+["تفضل السفر بالشتاء ولا الصيف؟ وليش","تفضل السفر بالإجازات ولا أيام الدوام؟ وليش"],
+["وش أغرب شي شفته بسفرة؟","وش أضحك موقف صار لك بسفرة؟"],
+["إذا معك يوم واحد بدبي وش تسوي؟","إذا معك يوم واحد بالرياض وش تسوي؟"],
+["كم صورة تصور بالسفرة عادة؟","كم مرة تنشر صور سفرتك؟"],
+["وش وسيلة تنقلك المفضلة داخل مدينة غريبة؟","وش وسيلة تنقلك المفضلة داخل مدينتك؟"],
+["إذا سافرت مع الشلة من اللي يسوق عادة؟","إذا سافرت مع الشلة من اللي يخطط عادة؟"],
+["وش ذكرى سفر ما تنساها؟","وش سفرة تتمنى تعيدها مثل ما هي؟"]
+]},
+memories:{label:"ذكريات",pairs:[
+["وش لعبتك المفضلة وأنت صغير؟","وش كرتونك المفضل وأنت صغير؟"],
+["من كان أقرب صديق لك بالمدرسة؟","من كان معلمك المفضل بالمدرسة؟"],
+["وش أول جوال امتلكته؟","وش أول سيارة سقتها؟"],
+["وش أكلة كانت تسويها جدتك وما تنساها؟","وش ريحة تذكرك ببيت جدك؟"],
+["كم كان عمرك أول مرة سافرت؟","كم كان عمرك أول مرة سقت سيارة؟"],
+["وش مادة كنت تحبها بالمدرسة؟","وش مادة كنت تكرهها بالمدرسة؟"],
+["وش أول وظيفة اشتغلتها؟","أول راتب استلمته كم كان تقريبًا؟"],
+["من علمك السواقة؟","من علمك السباحة؟"],
+["وش أقدم ذكرى تتذكرها؟","وش ذكرى تتمنى ترجع تعيشها؟"],
+["وش كنت تتمنى تصير إذا كبرت؟","وش صرت فعليًا إذا كبرت؟"],
+["وش لعبة الحارة اللي كنتوا تلعبونها؟","وش مكان تجمعكم بالحارة زمان؟"],
+["متى آخر مرة شفت صديق طفولة؟","متى آخر مرة زرت مدرستك القديمة؟"],
+["وش هدية ما تنساها من صغرك؟","وش هدية ودك تجيك الحين؟"],
+["وش أول فيلم شفته بالسينما؟","وش أول مباراة حضرتها بالملعب؟"],
+["كم كان مصروفك بالمدرسة؟","كم كنت تجمع من العيدية عادة؟"],
+["وش أغنية تذكرك بأيام المدرسة؟","وش أغنية تذكرك بسفرة معينة؟"],
+["من كان يوصلك للمدرسة زمان؟","من كان يذاكر لك زمان؟"],
+["وش شي كنت تخاف منه وأنت صغير؟","وش شي كنت تحبه وأنت صغير والحين لا؟"],
+["أول مرة ركبت طيارة وين رحت؟","أول مرة رحت البحر وين كان؟"],
+["وش اسم أول فريق لعبت معه بالحارة؟","وش مركزك إذا لعبت كورة بالحارة؟"],
+["وش أكلة كنت تشتريها من مقصف المدرسة؟","وش مشروب كنت تشتريه من مقصف المدرسة؟"],
+["من أكثر شخص أثر فيك وأنت صغير؟","من أكثر شخص تعلمت منه بالحياة؟"],
+["وش صورة قديمة عندك تتمنى ترجع لها؟","وش مكان قديم تتمنى يرجع مثل ما كان؟"],
+["كم عمرك يوم تعلمت ركوب الدراجة؟","كم عمرك يوم تعلمت السباحة؟"],
+["وش موقف محرج بالمدرسة ما تنساه؟","وش موقف مضحك بالدوام ما تنساه؟"],
+["وش شي من زمان تتمنى يرجع؟","وش شي من اليوم تتمنى كان موجود زمان؟"]
+]}
+};
+const CATEGORIES = ["daily","food","travel","memories","mixed"];
+const CATEGORY_LABELS = {daily:"يوميات",food:"أكل",travel:"سفر",memories:"ذكريات",mixed:"مختلط 🎲"};
+
+function boxValueFor(rounds){ return rounds === 5 ? 2 : 1; }
+
+/* اختيار زوج أسئلة غير مستخدم في الجلسة؛ used مجموعة مفاتيح "cat:idx" */
+function pickPair(category, used){
+  const cats = category === "mixed" ? ["daily","food","travel","memories"] : [category];
+  let pool = [];
+  cats.forEach(c => BANK[c].pairs.forEach((p,i) => pool.push({cat:c, idx:i, normal:p[0], odd:p[1], key:c+":"+i})));
+  let fresh = pool.filter(x => !used.has(x.key));
+  let reset = false;
+  if(!fresh.length){ fresh = pool; reset = true; }
+  const chosen = fresh[Math.floor(Math.random()*fresh.length)];
+  return {normal:chosen.normal, odd:chosen.odd, key:chosen.key, reset:reset};
+}
+
+/* حساب الكشف: قاعدة صارمة — الشاطح ينكشف فقط إذا أخذ أعلى الأصوات منفردًا */
+function computeReveal(playerCount, oddIdx, votes){
+  const counts = new Array(playerCount).fill(0);
+  votes.forEach(t => { if(t !== null && t !== undefined && t >= 0) counts[t]++; });
+  const oddVotes = counts[oddIdx];
+  let maxOther = 0;
+  counts.forEach((c,i) => { if(i !== oddIdx) maxOther = Math.max(maxOther, c); });
+  const caught = oddVotes > maxOther && oddVotes > 0;
+  const gained = new Array(playerCount).fill(0);
+  votes.forEach((t,i) => { if(t === oddIdx) gained[i] += 1; });
+  if(!caught) gained[oddIdx] += 1;
+  return {counts:counts, gained:gained, caught:caught};
+}
+
+/* ================= لعبة الجوال الواحد (منطق نقي قابل للاختبار) ================= */
+class LocalGame{
+  constructor(names, category, totalRounds, used){
+    this.names = names.slice();
+    this.category = category;
+    this.totalRounds = totalRounds;
+    this.used = used || new Set();
+    this.scores = names.map(()=>0);
+    this.round = 0;
+    this.phase = "lobby";
+    this.oddIdx = -1;
+    this.pair = null;
+    this.answers = [];
+    this.votes = [];
+    this.result = null;
+    this.boxWinner = -1;
+    this.boxOpened = [];
+    this.boxApplied = false;
+  }
+  startRound(){
+    if(this.phase === "reveal" && this.round >= this.totalRounds){
+      this.phase = "box";
+      this.boxWinner = Math.floor(Math.random()*this.names.length);
+      this.boxOpened = this.names.map(()=>false);
+      this.boxApplied = false;
+      return this.phase;
+    }
+    this.round = (this.phase === "lobby") ? 1 : this.round + 1;
+    const p = pickPair(this.category, this.used);
+    if(p.reset){ [...this.used].forEach(k=>{ if(this.category==="mixed" || k.startsWith(this.category+":")) this.used.delete(k); }); }
+    this.used.add(p.key);
+    this.pair = p;
+    this.oddIdx = Math.floor(Math.random()*this.names.length);
+    this.answers = this.names.map(()=>null);
+    this.votes = this.names.map(()=>null);
+    this.result = null;
+    this.phase = "answer";
+    return this.phase;
+  }
+  questionFor(i){ return i === this.oddIdx ? this.pair.odd : this.pair.normal; }
+  answer(i, text){
+    this.answers[i] = String(text||"").trim();
+    if(this.answers.every(a=>a !== null)) this.phase = "discuss";
+    return this.phase;
+  }
+  shuffledAnswers(){
+    const arr = this.answers.map((a,i)=>({text:a, idx:i})).filter(x=>x.text);
+    for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+    return arr;
+  }
+  toVote(){ if(this.phase==="discuss") this.phase="vote"; return this.phase; }
+  vote(i, target){
+    if(target === i) throw new Error("ما تقدر تصوّت على نفسك");
+    this.votes[i] = target;
+    if(this.votes.every(v=>v !== null)){
+      this.result = computeReveal(this.names.length, this.oddIdx, this.votes);
+      this.result.gained.forEach((g,i)=>{ this.scores[i]+=g; });
+      this.phase = "reveal";
+    }
+    return this.phase;
+  }
+  openBox(i){
+    this.boxOpened[i] = true;
+    const val = (i === this.boxWinner) ? boxValueFor(this.totalRounds) : 0;
+    if(this.boxOpened.every(x=>x)) this.finalizeBox();
+    return val;
+  }
+  finalizeBox(){
+    if(this.phase !== "box" || this.boxApplied) return;
+    this.scores[this.boxWinner] += boxValueFor(this.totalRounds);
+    this.boxApplied = true;
+    this.phase = "final";
+  }
+  closeBox(){ this.finalizeBox(); }
+  rematch(){
+    this.scores = this.names.map(()=>0);
+    this.round = 0;
+    this.phase = "lobby";
+    this.result = null;
+    /* used تبقى حتى لا تتكرر الأسئلة في نفس الجلسة */
+  }
+  standings(){
+    return this.names.map((n,i)=>({name:n, score:this.scores[i], idx:i}))
+      .sort((a,b)=>b.score-a.score);
+  }
+}
+
+/* ================= أدوات واجهة ================= */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.style.display="none"; }, 3400);
+}
+function bannerSVG(){
+  return `<svg class="banner" viewBox="0 0 800 300" role="img" aria-label="كشتة: خيمة شعر ونار ومارشميلو">
+  <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8fd0f7"/><stop offset="1" stop-color="#dff2ff"/></linearGradient></defs>
+  <rect width="800" height="300" fill="url(#skyG)"/>
+  <circle cx="690" cy="52" r="30" fill="#ffd94d"/>
+  <ellipse cx="140" cy="52" rx="62" ry="20" fill="#ffffff" opacity=".9"/>
+  <ellipse cx="470" cy="38" rx="50" ry="16" fill="#ffffff" opacity=".8"/>
+  <path d="M0 300 L0 238 Q200 208 420 232 T800 226 L800 300 Z" fill="#f2ddae"/>
+  <path d="M0 300 L0 262 Q260 238 520 256 T800 252 L800 300 Z" fill="#e8cd8d"/>
+  <!-- خيمة شعر -->
+  <g>
+    <path d="M96 252 L232 118 L368 252 Z" fill="#4a3524"/>
+    <path d="M96 252 L232 118 L368 252 L338 252 L232 146 L126 252 Z" fill="#5d4430"/>
+    <path d="M196 252 L232 176 L268 252 Z" fill="#241708"/>
+    <path d="M140 214 L324 214" stroke="#d9b878" stroke-width="7"/>
+    <path d="M168 182 L296 182" stroke="#d9b878" stroke-width="7"/>
+    <line x1="232" y1="118" x2="232" y2="92" stroke="#4a3524" stroke-width="6"/>
+    <circle cx="232" cy="88" r="7" fill="#c62828"/>
+  </g>
+  <!-- نخلة -->
+  <g stroke="#2e7d32" stroke-width="9" fill="none" stroke-linecap="round">
+    <path d="M716 252 Q706 190 720 140" stroke="#8a6a3b" stroke-width="13"/>
+    <path d="M720 140 Q680 108 640 122"/><path d="M720 140 Q724 102 762 92"/>
+    <path d="M720 140 Q756 116 786 132"/><path d="M720 140 Q692 112 668 96"/>
+  </g>
+  <!-- نار الكشتة -->
+  <g>
+    <ellipse cx="520" cy="262" rx="72" ry="14" fill="#d9b878"/>
+    <rect x="468" y="250" width="104" height="15" rx="7" fill="#7a4a21" transform="rotate(-8 520 257)"/>
+    <rect x="468" y="250" width="104" height="15" rx="7" fill="#96602c" transform="rotate(9 520 257)"/>
+    <path d="M520 176 Q556 222 540 252 Q520 266 500 252 Q484 222 520 176Z" fill="#f28c1e"/>
+    <path d="M520 206 Q542 232 532 252 Q520 260 508 252 Q498 232 520 206Z" fill="#ffc61a"/>
+    <path d="M520 230 Q532 244 526 254 Q520 258 514 254 Q508 244 520 230Z" fill="#fff3b0"/>
+    <!-- أعواد مارشميلو -->
+    <line x1="428" y1="262" x2="492" y2="216" stroke="#8a6a3b" stroke-width="5" stroke-linecap="round"/>
+    <rect x="486" y="202" width="24" height="20" rx="7" fill="#ffffff" transform="rotate(-32 498 212)"/>
+    <line x1="618" y1="262" x2="552" y2="214" stroke="#8a6a3b" stroke-width="5" stroke-linecap="round"/>
+    <rect x="534" y="200" width="24" height="20" rx="7" fill="#ffe3ee" transform="rotate(30 546 210)"/>
+  </g>
+  <!-- علامات استفهام -->
+  <g font-family="system-ui,sans-serif" font-weight="900" fill="#0b7fc4">
+    <text x="396" y="96" font-size="54">؟</text>
+    <text x="452" y="66" font-size="38" fill="#f2a007">؟</text>
+    <text x="356" y="58" font-size="32" fill="#c62828">؟</text>
+    <text x="606" y="104" font-size="42">؟</text>
+  </g>
+  </svg>`;
+}
+function headerHTML(){
+  return bannerSVG() +
+    `<h1>السؤال الشاطح</h1>
+     <p class="slogan">اسأل • اضحك • اكتشف أصحابك أكثر</p>
+     <p class="credit">Developed by Abdullah Almazrooa</p>`;
+}
+function chipsHTML(name, options, current){
+  return `<div class="chips" data-chips="${name}">` + options.map(o =>
+    `<button type="button" class="chip ${String(o.value)===String(current)?"on":""}" data-value="${esc(o.value)}">${esc(o.label)}</button>`
+  ).join("") + `</div>`;
+}
+function wireChips(root, name, cb){
+  root.querySelectorAll(`[data-chips="${name}"] .chip`).forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      root.querySelectorAll(`[data-chips="${name}"] .chip`).forEach(b=>b.classList.remove("on"));
+      btn.classList.add("on");
+      cb(btn.dataset.value);
+    });
+  });
+}
+function standingsHTML(list){
+  return `<ol class="standings">` + list.map((p,i)=>
+    `<li class="${i===0?"first":""}"><span>${["🥇","🥈","🥉"][i]||"•"}</span><span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`
+  ).join("") + `</ol>`;
+}
+function podiumHTML(list){
+  const top = list.slice(0,3);
+  const order = [top[1], top[0], top[2]].filter(Boolean);
+  const heights = {0:120, 1:84, 2:60};
+  const colors = {0:"#f2b705", 1:"#9db8c9", 2:"#d08a4e"};
+  return `<div class="podium">` + order.map(p=>{
+    const rank = list.indexOf(p);
+    return `<div class="col"><div class="pname">${esc(p.name)}<br>${p.score} نقطة</div>
+      <div class="bar" style="height:${heights[rank]}px;background:${colors[rank]}">${rank+1}</div></div>`;
+  }).join("") + `</div>`;
+}
+
+/* ================= وضع الغرفة (Supabase RPC) ================= */
+const CFG = (typeof window !== "undefined" && window.SHATEH_CONFIG) || {};
+async function rpc(fn, args){
+  if(!CFG.supabaseUrl || !CFG.supabaseAnonKey) throw new Error("إعدادات Supabase غير موجودة في config.js");
+  let r;
+  try{
+    r = await fetch(CFG.supabaseUrl.replace(/\/$/,"") + "/rest/v1/rpc/" + fn, {
+      method:"POST",
+      headers:{apikey:CFG.supabaseAnonKey, Authorization:"Bearer "+CFG.supabaseAnonKey, "Content-Type":"application/json"},
+      body:JSON.stringify(args||{})
+    });
+  }catch(e){ throw new Error("ما فيه اتصال، تأكد من النت وحاول مرة ثانية"); }
+  const data = await r.json().catch(()=>null);
+  if(!r.ok){
+    const msg = (data && (data.message || data.hint)) || "صار خطأ، حاول مرة ثانية";
+    throw new Error(msg);
+  }
+  return data;
+}
+function randId(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+const Room = {
+  code:null, token:null, joinKey:null, name:"", state:null, pollTimer:null,
+  draftAnswer:"", draftVote:null, lastRenderKey:"",
+  save(){ try{ localStorage.setItem("shateh_room", JSON.stringify({code:this.code, token:this.token, joinKey:this.joinKey, name:this.name})); }catch(e){} },
+  load(){ try{ return JSON.parse(localStorage.getItem("shateh_room")||"null"); }catch(e){ return null; } },
+  clear(){ try{ localStorage.removeItem("shateh_room"); }catch(e){} }
+};
+function inviteLink(code){
+  return location.origin + location.pathname + "#room=" + code;
+}
+async function roomCreate(name, category, rounds){
+  Room.name = name; Room.token = randId(); Room.joinKey = randId();
+  const res = await rpc("shateh_create_room", {p_name:name, p_join_key:Room.joinKey, p_token:Room.token, p_category:category, p_rounds:rounds});
+  Room.code = res.code; Room.save();
+  enterRoom();
+}
+async function roomJoin(code, name){
+  code = String(code||"").trim().toUpperCase();
+  if(code.length !== 4) throw new Error("رمز الغرفة ٤ أحرف");
+  const saved = Room.load();
+  Room.name = name;
+  if(saved && saved.code === code && saved.joinKey){ Room.token = saved.token; Room.joinKey = saved.joinKey; }
+  else { Room.token = randId(); Room.joinKey = randId(); }
+  const res = await rpc("shateh_join_room", {p_code:code, p_name:name, p_join_key:Room.joinKey, p_token:Room.token});
+  Room.code = res.code; Room.save();
+  enterRoom();
+}
+function enterRoom(){
+  App.mode = "room";
+  $("#exitBtn").style.display = "block";
+  Room.lastRenderKey = "";
+  refreshRoom(true);
+  clearInterval(Room.pollTimer);
+  Room.pollTimer = setInterval(()=>refreshRoom(false), 2000);
+}
+function leaveRoomUI(){
+  clearInterval(Room.pollTimer);
+  Room.code = null; Room.state = null; Room.draftAnswer=""; Room.draftVote=null;
+  $("#exitBtn").style.display = "none";
+  App.mode = "home";
+  renderHome();
+}
+async function refreshRoom(force){
+  if(App.mode !== "room" || !Room.code) return;
+  try{
+    const st = await rpc("shateh_state", {p_code:Room.code, p_token:Room.token});
+    Room.state = st;
+    const key = JSON.stringify(st) + "|" + (st.phase==="answer" ? (st.my_answer? "sent":"typing") : "");
+    if(force || key !== Room.lastRenderKey){
+      Room.lastRenderKey = key;
+      renderRoom(st);
+    }
+  }catch(e){
+    if(force) toast(e.message);
+  }
+}
+async function roomAction(fn, args){
+  try{
+    const res = await rpc(fn, Object.assign({p_code:Room.code, p_token:Room.token}, args||{}));
+    await refreshRoom(true);
+    return res;
+  }catch(e){ toast(e.message); throw e; }
+}
+function playersListHTML(st, markField){
+  const me = st.me;
+  return `<ul class="players">` + st.players.map(p=>{
+    const mark = markField
+      ? (p[markField] ? `<span class="done">✓ تم</span>` : (p.active ? `<span class="wait">… ينتظر</span>` : ""))
+      : "";
+    const hostBtns = (me.is_host && p.active && p.id !== me.id && (st.phase==="answer"||st.phase==="vote") && markField && !p[markField])
+      ? `<button class="mini skip" data-skip="${p.id}" type="button">تخطّي</button>
+         <button class="mini remove" data-remove="${p.id}" type="button">إزالة</button>` : "";
+    return `<li class="${p.active?"":"out"}"><span class="grow">${esc(p.name)}${p.id===me.id?" (أنت)":""}${p.active?"":" — انسحب"}</span>
+      ${p.is_host?`<span class="badge">المضيف</span>`:""}${mark}${hostBtns}
+      <span class="badge" style="background:#e6f4fd;color:#075f94">${p.score}</span></li>`;
+  }).join("") + `</ul>`;
+}
+function wireHostButtons(root){
+  root.querySelectorAll("[data-skip]").forEach(b=>b.addEventListener("click", ()=>roomAction("shateh_skip_player",{p_target:b.dataset.skip}).catch(()=>{})));
+  root.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click", ()=>{
+    if(confirm("تزيل هذا اللاعب من المباراة؟")) roomAction("shateh_remove_player",{p_target:b.dataset.remove}).catch(()=>{});
+  }));
+}
+function renderRoom(st){
+  const app = $("#app");
+  const me = st.me;
+  const active = st.players.filter(p=>p.active);
+  let html = headerHTML();
+  const roundLine = st.round_no ? `<p class="muted">الجولة ${st.round_no} من ${st.total_rounds} • ${esc(CATEGORY_LABELS[st.category]||st.category)}</p>` : "";
+
+  if(st.phase === "lobby"){
+    const link = inviteLink(st.code);
+    html += `<div class="twoCol"><div class="card"><h2>غرفتك جاهزة 🎉</h2>
+      <p class="muted">رمز الغرفة</p><div class="codeBig">${esc(st.code)}</div>
+      <div id="qrBox"></div>
+      <p class="muted">خلّ الشلة يمسحون الكود أو يفتحون الرابط ويدخلون الرمز</p>
+      <button class="btn primary" id="shareWa" type="button">مشاركة واتساب 💬</button>
+      <button class="btn soft" id="copyLink" type="button">نسخ رابط الدعوة 🔗</button></div>
+      <div class="card"><h2>اللاعبون (${active.length}/١٢)</h2>${playersListHTML(st,null)}
+      ${me.is_host ? `<label>الفئة</label>${chipsHTML("cat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), st.category)}
+        <label>الجولات</label>${chipsHTML("rounds", [{value:5,label:"٥ جولات + صندوق +٢"},{value:10,label:"١٠ جولات + صندوق +١"}], st.total_rounds)}
+        <button class="btn gold" id="startBtn" ${active.length<3?"disabled":""} type="button">ابدأ اللعب ▶️</button>
+        ${active.length<3?`<p class="muted">تحتاجون ٣ لاعبين على الأقل</p>`:""}`
+      : `<p class="bigCenter">بانتظار المضيف يبدأ اللعب… ☕</p>`}
+      </div></div>`;
+    app.innerHTML = html;
+    if(window.QRCode){ try{ new QRCode($("#qrBox"), {text:link, width:180, height:180}); }catch(e){ $("#qrBox").innerHTML = `<p class="muted" dir="ltr">${esc(link)}</p>`; } }
+    else $("#qrBox").innerHTML = `<p class="muted" dir="ltr">${esc(link)}</p>`;
+    $("#shareWa").addEventListener("click", ()=>{
+      const text = "تعالوا نلعب «السؤال الشاطح» ❓ ادخل من الرابط ورمز الغرفة " + st.code + "\n" + link;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    });
+    $("#copyLink").addEventListener("click", async ()=>{
+      try{ await navigator.clipboard.writeText(link); toast("اننسخ رابط الدعوة ✅"); }
+      catch(e){ toast(link); }
+    });
+    if(me.is_host){
+      wireChips(app, "cat", v=>roomAction("shateh_update_settings",{p_category:v,p_rounds:st.total_rounds}).catch(()=>{}));
+      wireChips(app, "rounds", v=>roomAction("shateh_update_settings",{p_category:st.category,p_rounds:Number(v)}).catch(()=>{}));
+      const sb = $("#startBtn");
+      if(sb) sb.addEventListener("click", ()=>hostStartRound(st));
+    }
+    return;
+  }
+
+  if(st.phase === "answer"){
+    const sent = !!st.my_answer;
+    html += roundLine + `<div class="qcard"><div class="qlabel">سؤالك (لا توريه أحد 🤫)</div>
+      <div class="qtext">${esc(st.my_question||"")}</div></div>`;
+    if(!me.active){
+      html += `<div class="card"><p class="bigCenter">أنت خارج هذه المباراة، تفرّج على الشلة 👀</p>${playersListHTML(st,"answered")}</div>`;
+    } else if(sent){
+      html += `<div class="card"><p class="bigCenter">وصلت إجابتك ✅<br>بانتظار الباقين…</p>${playersListHTML(st,"answered")}</div>`;
+    } else {
+      html += `<div class="card"><label for="ans">إجابتك باختصار</label>
+        <textarea id="ans" maxlength="200" placeholder="اكتب إجابتك هنا…">${esc(Room.draftAnswer)}</textarea>
+        <button class="btn primary" id="sendAns" type="button">أرسل الإجابة ✉️</button>
+        ${playersListHTML(st,"answered")}</div>`;
+    }
+    app.innerHTML = html;
+    wireHostButtons(app);
+    const ta = $("#ans");
+    if(ta){
+      ta.addEventListener("input", ()=>{ Room.draftAnswer = ta.value; });
+      ta.addEventListener("focus", ()=>{ Room.answerFocused = true; });
+      ta.addEventListener("blur", ()=>{ Room.answerFocused = false; });
+      if(Room.answerFocused){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      $("#sendAns").addEventListener("click", async ()=>{
+        const v = ta.value.trim();
+        if(!v){ toast("اكتب إجابتك أولًا"); return; }
+        try{ await roomAction("shateh_answer",{p_answer:v}); Room.draftAnswer=""; }catch(e){}
+      });
+    }
+    return;
+  }
+
+  if(st.phase === "discuss" || st.phase === "vote"){
+    html += roundLine + `<div class="qcard"><div class="qlabel">سؤال الشلة كان</div>
+      <div class="qtext">${esc(st.normal_question||"")}</div></div>
+      <div class="card"><h2>الإجابات (بدون أسماء 👀)</h2>
+      <div class="answers">${st.answers.map(a=>`<div class="answerCard">${esc(a)}</div>`).join("") || `<p class="muted">ما فيه إجابات</p>`}</div></div>`;
+    if(st.phase === "discuss"){
+      html += `<div class="card"><p class="bigCenter">ناقشوا: مين إجابته شاطحة؟ 🗣️</p>
+        ${me.is_host ? `<button class="btn gold" id="toVote" type="button">ابدأ التصويت 🗳️</button>`
+                     : `<p class="muted">المضيف يبدأ التصويت بعد النقاش</p>`}</div>`;
+      app.innerHTML = html;
+      const tv = $("#toVote");
+      if(tv) tv.addEventListener("click", ()=>roomAction("shateh_to_vote").catch(()=>{}));
+      return;
+    }
+    /* vote */
+    const voted = !!st.my_vote;
+    if(!me.active || voted){
+      html += `<div class="card"><p class="bigCenter">${voted?"وصل صوتك ✅":"أنت خارج المباراة 👀"}<br>بانتظار الباقين…</p>${playersListHTML(st,"voted")}</div>`;
+      app.innerHTML = html; wireHostButtons(app); return;
+    }
+    html += `<div class="card"><h2>مين الشاطح؟ 🕵️</h2>` +
+      active.filter(p=>p.id!==me.id).map(p=>
+        `<button class="voteBtn ${Room.draftVote===p.id?"sel":""}" data-vote="${p.id}" type="button">${esc(p.name)}</button>`).join("") +
+      `<button class="btn primary" id="sendVote" ${Room.draftVote?"":"disabled"} type="button">أكّد صوتي 🗳️</button>
+       ${playersListHTML(st,"voted")}</div>`;
+    app.innerHTML = html; wireHostButtons(app);
+    app.querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click", ()=>{
+      Room.draftVote = b.dataset.vote; Room.lastRenderKey=""; renderRoom(Room.state);
+    }));
+    $("#sendVote").addEventListener("click", async ()=>{
+      if(!Room.draftVote) return;
+      try{ await roomAction("shateh_vote",{p_target:Room.draftVote}); Room.draftVote=null; }catch(e){}
+    });
+    return;
+  }
+
+  if(st.phase === "restart"){
+    html += roundLine + `<div class="card"><div class="huge">🏃</div>
+      <p class="bigCenter">انسحب الشاطح من الجولة!<br>نعيد الجولة بسؤال جديد</p>
+      ${me.is_host ? `<button class="btn gold" id="restartBtn" type="button">ابدأ الجولة من جديد ▶️</button>`
+                   : `<p class="muted">بانتظار المضيف…</p>`}
+      ${playersListHTML(st,null)}</div>`;
+    app.innerHTML = html;
+    const rb = $("#restartBtn");
+    if(rb) rb.addEventListener("click", ()=>hostStartRound(st));
+    return;
+  }
+
+  if(st.phase === "reveal"){
+    const res = st.round_result || {};
+    const odd = st.players.find(p=>p.id===res.odd_id);
+    html += roundLine + `<div class="card"><div class="huge">${res.caught?"🎯":"😎"}</div>
+      <p class="bigCenter">الشاطح كان <b>${esc(odd?odd.name:"؟")}</b><br>
+      ${res.caught?"وانكشف! ما أخذ نقطة الهروب":"وفلت منكم وأخذ نقطة 😄"}</p>
+      <p class="muted">سؤال الشلة: ${esc(st.normal_question||"")}<br>سؤال الشاطح: ${esc(st.odd_question||"")}</p>
+      <div class="answers">${st.answers.map(a=>
+        `<div class="answerCard ${a.is_odd?"odd":""}">${a.skipped?"(تخطّى)":esc(a.answer)}
+         <div class="who">${esc(a.name)}${a.is_odd?" • الشاطح ❓":""} • أصوات: ${(res.counts||{})[a.player_id]||0} • +${(res.gained||{})[a.player_id]||0}</div></div>`).join("")}</div>
+      <h2>الترتيب</h2>${standingsHTML(st.players.filter(p=>p.active||p.score>0).map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score))}
+      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${st.round_no>=st.total_rounds?"إلى صندوق الحظ 🎁":"الجولة التالية ▶️"}</button>`
+                   : `<p class="muted">بانتظار المضيف…</p>`}</div>`;
+    app.innerHTML = html;
+    const nb = $("#nextBtn");
+    if(nb) nb.addEventListener("click", ()=>hostStartRound(st));
+    return;
+  }
+
+  if(st.phase === "box"){
+    const opened = st.box_my_result !== null && st.box_my_result !== undefined;
+    html += `<div class="card"><div class="huge">🎁</div>
+      <p class="bigCenter">صندوق الحظ!<br>واحد منكم بياخذ <b>+${st.box_value}</b> والباقون صفر</p>`;
+    if(!me.active){
+      html += `<p class="muted">أنت خارج المباراة، تفرّج 👀</p>`;
+    } else if(opened){
+      html += `<div class="huge">${st.box_my_result>0?"🎉":"🫥"}</div>
+        <p class="bigCenter">${st.box_my_result>0?`مبروك! أخذت +${st.box_my_result}`:"صفر… حظ أوفر 😄"}</p>
+        <p class="muted">بانتظار الباقين يفتحون صناديقهم</p>`;
+    } else {
+      html += `<button class="btn gold" id="openBox" type="button">افتح صندوقك 🎁</button>`;
+    }
+    html += playersListHTML(st,"box_opened");
+    if(me.is_host) html += `<button class="btn soft" id="closeBox" type="button">إغلاق الصناديق وإعلان النتيجة</button>`;
+    html += `</div>`;
+    app.innerHTML = html;
+    const ob = $("#openBox");
+    if(ob) ob.addEventListener("click", ()=>roomAction("shateh_open_box").catch(()=>{}));
+    const cb = $("#closeBox");
+    if(cb) cb.addEventListener("click", ()=>roomAction("shateh_close_box").catch(()=>{}));
+    return;
+  }
+
+  if(st.phase === "final" || st.phase === "ended"){
+    const list = st.players.filter(p=>p.active||p.score>0)
+      .map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score);
+    const winner = st.players.find(p=>p.id===st.box_winner_id);
+    html += `<div class="card"><div class="huge">🏆</div>
+      <p class="bigCenter">${st.phase==="ended"?"انتهت المباراة لأن العدد قلّ عن ٣":"النتيجة النهائية"}</p>
+      ${st.phase==="final"&&winner?`<p class="muted">صندوق الحظ راح لـ ${esc(winner.name)} (+${st.box_value}) 🎁</p>`:""}
+      ${podiumHTML(list)}${standingsHTML(list)}
+      ${me.is_host ? `<button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس الشلة 🔁</button>`
+                   : `<p class="muted">المضيف يقدر يبدأ مباراة جديدة بنفس اللاعبين</p>`}
+      </div>`;
+    app.innerHTML = html;
+    const rm = $("#rematchBtn");
+    if(rm) rm.addEventListener("click", ()=>roomAction("shateh_rematch").catch(()=>{}));
+    return;
+  }
+}
+async function hostStartRound(st){
+  const used = new Set(st.used || []);
+  const p = pickPair(st.category, used);
+  try{
+    await roomAction("shateh_start_round", {
+      p_normal_q:p.normal, p_odd_q:p.odd, p_used_key:p.key, p_reset_used:p.reset, p_reset_prefix:(st.category==='mixed'?'':st.category)
+    });
+    Room.draftAnswer=""; Room.draftVote=null;
+  }catch(e){}
+}
+
+/* ================= واجهة الجوال الواحد ================= */
+const Local = { game:null, used:new Set(), step:"pass", idx:0, shuffled:null, draftVote:null, boxResult:null };
+function startLocal(names, category, rounds){
+  Local.game = new LocalGame(names, category, rounds, Local.used);
+  App.mode = "local";
+  $("#exitBtn").style.display = "block";
+  localNextRound();
+}
+function localNextRound(){
+  const g = Local.game;
+  g.startRound();
+  if(g.phase === "box"){ Local.step="boxPass"; Local.idx=0; }
+  else { Local.step="pass"; Local.idx=0; }
+  renderLocal();
+}
+function renderLocal(){
+  const g = Local.game, app = $("#app");
+  let html = headerHTML();
+  const roundLine = g.round ? `<p class="muted">الجولة ${g.round} من ${g.totalRounds} • ${esc(CATEGORY_LABELS[g.category])}</p>` : "";
+
+  if(Local.step === "pass" || Local.step === "votePass" || Local.step === "boxPass"){
+    const name = g.names[Local.idx];
+    html += roundLine + `<div class="card"><div class="huge">📱</div>
+      <p class="bigCenter">مرّر الجهاز إلى<br><b style="font-size:30px">${esc(name)}</b></p>
+      <button class="btn primary" id="imHere" type="button">أنا ${esc(name)}، جاهز ✋</button></div>`;
+    app.innerHTML = html;
+    $("#imHere").addEventListener("click", ()=>{
+      Local.step = Local.step==="pass" ? "answer" : Local.step==="votePass" ? "vote" : "box";
+      Local.draftVote = null; Local.boxResult = null;
+      renderLocal();
+    });
+    return;
+  }
+  if(Local.step === "answer"){
+    const i = Local.idx;
+    html += roundLine + `<div class="qcard"><div class="qlabel">سؤالك يا ${esc(g.names[i])} (لا توريه أحد 🤫)</div>
+      <div class="qtext">${esc(g.questionFor(i))}</div></div>
+      <div class="card"><label for="ans">إجابتك باختصار</label>
+      <textarea id="ans" maxlength="200" placeholder="اكتب إجابتك هنا…"></textarea>
+      <button class="btn primary" id="sendAns" type="button">تم، مرّر للي بعدي ✉️</button></div>`;
+    app.innerHTML = html;
+    $("#sendAns").addEventListener("click", ()=>{
+      const v = $("#ans").value.trim();
+      if(!v){ toast("اكتب إجابتك أولًا"); return; }
+      g.answer(i, v);
+      if(g.phase === "discuss"){ Local.shuffled = g.shuffledAnswers(); Local.step="discuss"; }
+      else { Local.idx++; Local.step="pass"; }
+      renderLocal();
+    });
+    return;
+  }
+  if(Local.step === "discuss"){
+    html += roundLine + `<div class="qcard"><div class="qlabel">سؤال الشلة كان</div>
+      <div class="qtext">${esc(g.pair.normal)}</div></div>
+      <div class="card"><h2>الإجابات (بدون أسماء 👀)</h2>
+      <div class="answers">${Local.shuffled.map(a=>`<div class="answerCard">${esc(a.text)}</div>`).join("")}</div>
+      <p class="bigCenter">ناقشوا: مين إجابته شاطحة؟ 🗣️</p>
+      <button class="btn gold" id="toVote" type="button">ابدأ التصويت 🗳️</button></div>`;
+    app.innerHTML = html;
+    $("#toVote").addEventListener("click", ()=>{
+      g.toVote(); Local.idx=0; Local.step="votePass"; renderLocal();
+    });
+    return;
+  }
+  if(Local.step === "vote"){
+    const i = Local.idx;
+    html += roundLine + `<div class="card"><h2>${esc(g.names[i])}، مين الشاطح؟ 🕵️</h2>
+      <div class="answers" style="grid-template-columns:1fr">${Local.shuffled.map(a=>`<div class="answerCard">${esc(a.text)}</div>`).join("")}</div>` +
+      g.names.map((n,j)=> j===i ? "" :
+        `<button class="voteBtn ${Local.draftVote===j?"sel":""}" data-vote="${j}" type="button">${esc(n)}</button>`).join("") +
+      `<button class="btn primary" id="sendVote" ${Local.draftVote===null?"disabled":""} type="button">أكّد صوتي 🗳️</button></div>`;
+    app.innerHTML = html;
+    app.querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click", ()=>{
+      Local.draftVote = Number(b.dataset.vote); renderLocal();
+    }));
+    $("#sendVote").addEventListener("click", ()=>{
+      if(Local.draftVote===null) return;
+      g.vote(i, Local.draftVote);
+      if(g.phase === "reveal") Local.step = "reveal";
+      else { Local.idx++; Local.step = "votePass"; }
+      renderLocal();
+    });
+    return;
+  }
+  if(Local.step === "reveal"){
+    const res = g.result;
+    html += roundLine + `<div class="card"><div class="huge">${res.caught?"🎯":"😎"}</div>
+      <p class="bigCenter">الشاطح كان <b>${esc(g.names[g.oddIdx])}</b><br>
+      ${res.caught?"وانكشف! ما أخذ نقطة الهروب":"وفلت منكم وأخذ نقطة 😄"}</p>
+      <p class="muted">سؤال الشلة: ${esc(g.pair.normal)}<br>سؤال الشاطح: ${esc(g.pair.odd)}</p>
+      <div class="answers">${g.answers.map((a,i)=>
+        `<div class="answerCard ${i===g.oddIdx?"odd":""}">${esc(a)}
+         <div class="who">${esc(g.names[i])}${i===g.oddIdx?" • الشاطح ❓":""} • أصوات: ${res.counts[i]} • +${res.gained[i]}</div></div>`).join("")}</div>
+      <h2>الترتيب</h2>${standingsHTML(g.standings())}
+      <button class="btn gold" id="nextBtn" type="button">${g.round>=g.totalRounds?"إلى صندوق الحظ 🎁":"الجولة التالية ▶️"}</button></div>`;
+    app.innerHTML = html;
+    $("#nextBtn").addEventListener("click", localNextRound);
+    return;
+  }
+  if(Local.step === "box"){
+    const i = Local.idx;
+    if(Local.boxResult === null){
+      html += `<div class="card"><div class="huge">🎁</div>
+        <p class="bigCenter">${esc(g.names[i])}، صندوق الحظ!<br>واحد منكم بياخذ <b>+${boxValueFor(g.totalRounds)}</b> والباقون صفر</p>
+        <button class="btn gold" id="openBox" type="button">افتح صندوقك 🎁</button></div>`;
+      app.innerHTML = html;
+      $("#openBox").addEventListener("click", ()=>{
+        Local.boxResult = g.openBox(i);
+        renderLocal();
+      });
+      return;
+    }
+    html += `<div class="card"><div class="huge">${Local.boxResult>0?"🎉":"🫥"}</div>
+      <p class="bigCenter">${Local.boxResult>0?`مبروك يا ${esc(g.names[i])}! أخذت +${Local.boxResult}`:`صفر يا ${esc(g.names[i])}… حظ أوفر 😄`}</p>
+      <button class="btn primary" id="boxNext" type="button">${g.phase==="final"?"إعلان النتيجة 🏆":"مرّر للي بعدي 📱"}</button></div>`;
+    app.innerHTML = html;
+    $("#boxNext").addEventListener("click", ()=>{
+      if(g.phase === "final"){ Local.step="final"; }
+      else { Local.idx++; Local.step="boxPass"; }
+      renderLocal();
+    });
+    return;
+  }
+  if(Local.step === "final"){
+    const list = g.standings();
+    html += `<div class="card"><div class="huge">🏆</div>
+      <p class="bigCenter">النتيجة النهائية</p>
+      <p class="muted">صندوق الحظ راح لـ ${esc(g.names[g.boxWinner])} (+${boxValueFor(g.totalRounds)}) 🎁</p>
+      ${podiumHTML(list)}${standingsHTML(list)}
+      <button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس الشلة 🔁</button></div>`;
+    app.innerHTML = html;
+    $("#rematchBtn").addEventListener("click", ()=>{
+      g.rematch(); localNextRound();
+    });
+    return;
+  }
+}
+
+/* ================= الصفحة الرئيسية ================= */
+const App = { mode:"home", homeCat:"mixed", homeRounds:5, localCat:"mixed", localRounds:5, localNames:["","","",""] };
+function renderHome(prefillCode){
+  App.mode = "home";
+  $("#exitBtn").style.display = "none";
+  const savedName = (()=>{ try{ return localStorage.getItem("shateh_name")||""; }catch(e){ return ""; } })();
+  $("#app").innerHTML = headerHTML() + `
+  <div class="card">
+    <label for="myName">اسمك</label>
+    <input id="myName" maxlength="20" placeholder="اكتب اسمك" value="${esc(savedName)}">
+    <div class="row">
+      <button class="btn primary" id="createBtn" type="button">إنشاء غرفة 🏕️</button>
+    </div>
+    <label>الفئة</label>
+    ${chipsHTML("homeCat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), App.homeCat)}
+    <label>الجولات</label>
+    ${chipsHTML("homeRounds", [{value:5,label:"٥ جولات + صندوق +٢"},{value:10,label:"١٠ جولات + صندوق +١"}], App.homeRounds)}
+    <hr style="border:0;border-top:2px solid var(--line);margin:16px 0">
+    <label for="joinCode">عندك رمز غرفة؟</label>
+    <div class="row">
+      <input id="joinCode" maxlength="4" placeholder="XXXX" value="${esc(prefillCode||"")}" style="text-transform:uppercase;letter-spacing:4px;direction:ltr">
+      <button class="btn gold" id="joinBtn" type="button" style="flex:0 0 42%">دخول 🚪</button>
+    </div>
+    <p class="muted">كل لاعب بجواله، من ٣ إلى ١٢ لاعبًا</p>
+  </div>
+  <div class="card">
+    <h2>جوال واحد بالتمرير 📱</h2>
+    <p class="muted">بدون نت ولا غرف: مرّروا الجهاز بينكم</p>
+    <div id="localNames"></div>
+    <button class="btn soft" id="addName" type="button">+ إضافة لاعب</button>
+    <label>الفئة</label>
+    ${chipsHTML("localCat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), App.localCat)}
+    <label>الجولات</label>
+    ${chipsHTML("localRounds", [{value:5,label:"٥ جولات + صندوق +٢"},{value:10,label:"١٠ جولات + صندوق +١"}], App.localRounds)}
+    <button class="btn primary" id="localStart" type="button">ابدأ اللعب ▶️</button>
+  </div>
+  <details class="how">
+    <summary>كيف نلعب؟ ❓</summary>
+    <ol>
+      <li>كل جولة، واحد من الشلة «الشاطح» يوصله سؤال مختلف قليلًا سرًا، والباقون نفس السؤال.</li>
+      <li>الكل يجاوب باختصار، ثم تظهر الإجابات بدون أسماء.</li>
+      <li>ناقشوا وصوّتوا سرًا: مين الشاطح؟</li>
+      <li>من صوّت صح يأخذ نقطة، والشاطح يفلت ويأخذ نقطة إذا ما كان أعلى الأصوات لحاله.</li>
+      <li>بعد آخر جولة: صندوق حظ، واحد فقط يأخذ النقاط (+٢ في ٥ جولات، +١ في ١٠).</li>
+    </ol>
+  </details>`;
+  const app = $("#app");
+  wireChips(app, "homeCat", v=>{ App.homeCat=v; });
+  wireChips(app, "homeRounds", v=>{ App.homeRounds=Number(v); });
+  wireChips(app, "localCat", v=>{ App.localCat=v; });
+  wireChips(app, "localRounds", v=>{ App.localRounds=Number(v); });
+
+  function renderNameRows(){
+    $("#localNames").innerHTML = App.localNames.map((n,i)=>
+      `<div class="nameRow"><input data-name="${i}" maxlength="20" placeholder="اسم اللاعب ${i+1}" value="${esc(n)}">
+       ${App.localNames.length>3?`<button class="del" data-del="${i}" type="button" aria-label="حذف">✕</button>`:""}</div>`).join("");
+    app.querySelectorAll("[data-name]").forEach(inp=>inp.addEventListener("input", ()=>{
+      App.localNames[Number(inp.dataset.name)] = inp.value;
+    }));
+    app.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{
+      App.localNames.splice(Number(b.dataset.del),1); renderNameRows();
+    }));
+  }
+  renderNameRows();
+  $("#addName").addEventListener("click", ()=>{
+    if(App.localNames.length>=12){ toast("الحد الأقصى ١٢ لاعبًا"); return; }
+    App.localNames.push(""); renderNameRows();
+  });
+  function myName(){
+    const n = $("#myName").value.trim();
+    if(!n){ toast("اكتب اسمك أولًا"); return null; }
+    try{ localStorage.setItem("shateh_name", n); }catch(e){}
+    return n;
+  }
+  $("#createBtn").addEventListener("click", async (e)=>{
+    const n = myName(); if(!n) return;
+    e.target.disabled = true;
+    try{ await roomCreate(n, App.homeCat, App.homeRounds); }
+    catch(err){ toast(err.message); e.target.disabled=false; }
+  });
+  $("#joinBtn").addEventListener("click", async (e)=>{
+    const n = myName(); if(!n) return;
+    e.target.disabled = true;
+    try{ await roomJoin($("#joinCode").value, n); }
+    catch(err){ toast(err.message); e.target.disabled=false; }
+  });
+  $("#localStart").addEventListener("click", ()=>{
+    const names = App.localNames.map(n=>n.trim()).filter(Boolean);
+    if(names.length<3){ toast("تحتاجون ٣ لاعبين على الأقل"); return; }
+    if(new Set(names).size !== names.length){ toast("الأسماء لازم تكون مختلفة"); return; }
+    startLocal(names, App.localCat, App.localRounds);
+  });
+}
+
+/* ================= الخروج والبدء ================= */
+let exitConfirmCb = null;
+function askExit(cb){
+  $("#modalText").textContent = App.mode==="room"
+    ? "تطلع من الغرفة؟ اللعبة تكمل بدونك"
+    : "تنهي اللعبة وترجع للبداية؟";
+  $("#modalBack").style.display = "flex";
+  exitConfirmCb = cb;
+}
+if(typeof document !== "undefined"){
+$("#modalNo").addEventListener("click", ()=>{ $("#modalBack").style.display="none"; });
+$("#modalYes").addEventListener("click", ()=>{
+  $("#modalBack").style.display="none";
+  if(exitConfirmCb) exitConfirmCb();
+});
+$("#exitBtn").addEventListener("click", ()=>{
+  askExit(async ()=>{
+    if(App.mode==="room"){
+      try{ await rpc("shateh_leave", {p_code:Room.code, p_token:Room.token}); }catch(e){}
+      Room.clear();
+      leaveRoomUI();
+    } else {
+      Local.game = null;
+      $("#exitBtn").style.display = "none";
+      renderHome();
+    }
+  });
+});
+}
+
+if(typeof document !== "undefined" && document.getElementById("app")){
+  const m = location.hash.match(/room=([A-Za-z0-9]{4})/);
+  renderHome(m ? m[1].toUpperCase() : "");
+  if(m) toast("اكتب اسمك واضغط دخول 🚪");
+}
+if(typeof module !== "undefined" && module.exports){
+  module.exports = {BANK, CATEGORIES, boxValueFor, pickPair, computeReveal, LocalGame};
+}
+</script>
+</body>
+</html>
