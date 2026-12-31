@@ -11,7 +11,8 @@ create table if not exists public.shateh_rooms (
     check (phase in ('lobby','answer','discuss','vote','reveal','restart','box','final','ended')),
   category text not null default 'mixed'
     check (category in ('daily','food','travel','memories','mixed')),
-  total_rounds int not null default 5 check (total_rounds in (5,10)),
+  total_rounds int not null default 5 check (total_rounds in (3,5,10)),
+  bonus boolean not null default true,
   round_no int not null default 0,
   host_id uuid,
   odd_id uuid,
@@ -62,6 +63,23 @@ create table if not exists public.shateh_box_opens (
   player_id uuid not null,
   primary key (room_code, player_id)
 );
+
+-- ترحيل آمن لقاعدة قائمة: عمود الصندوق + توسيع خيارات الجولات إلى ٣/٥/١٠
+alter table public.shateh_rooms
+  add column if not exists bonus boolean not null default true;
+do $$
+declare r record;
+begin
+  for r in
+    select conname from pg_constraint
+     where conrelid = 'public.shateh_rooms'::regclass
+       and pg_get_constraintdef(oid) like '%total_rounds%'
+  loop
+    execute format('alter table public.shateh_rooms drop constraint %I', r.conname);
+  end loop;
+  alter table public.shateh_rooms
+    add constraint shateh_rooms_total_rounds_check check (total_rounds in (3,5,10));
+end $$;
 
 alter table public.shateh_rooms enable row level security;
 alter table public.shateh_players enable row level security;
@@ -242,7 +260,7 @@ end $$;
 -- ===== دوال المتصفح (RPC) =====
 
 create or replace function public.shateh_create_room(
-  p_name text, p_join_key text, p_token text, p_category text, p_rounds int)
+  p_name text, p_join_key text, p_token text, p_category text, p_rounds int, p_bonus boolean)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -250,7 +268,8 @@ declare
 begin
   if length(trim(coalesce(p_name,''))) = 0 then raise exception 'اكتب اسمك أولًا'; end if;
   if p_category not in ('daily','food','travel','memories','mixed') then p_category := 'mixed'; end if;
-  if p_rounds not in (5,10) then p_rounds := 5; end if;
+  if p_rounds not in (3,5,10) then p_rounds := 5; end if;
+  p_bonus := coalesce(p_bonus, false) and p_rounds in (5,10);
   delete from shateh_rooms where created_at < now() - interval '2 days';
   for i in 1..20 loop
     v_code := '';
@@ -258,7 +277,7 @@ begin
       v_code := v_code || substr(v_chars, 1 + floor(random() * length(v_chars))::int, 1);
     end loop;
     begin
-      insert into shateh_rooms(code, category, total_rounds) values (v_code, p_category, p_rounds);
+      insert into shateh_rooms(code, category, total_rounds, bonus) values (v_code, p_category, p_rounds, p_bonus);
       insert into shateh_players(room_code, name, token, join_key, is_host)
         values (v_code, left(trim(p_name), 20), p_token, p_join_key, true)
         returning id into v_player_id;
@@ -351,6 +370,7 @@ begin
     'phase', v_room.phase,
     'category', v_room.category,
     'total_rounds', v_room.total_rounds,
+    'bonus', v_room.bonus,
     'round_no', v_room.round_no,
     'host_id', v_room.host_id,
     'players', v_players,
@@ -384,7 +404,7 @@ begin
 end $$;
 
 create or replace function public.shateh_update_settings(
-  p_code text, p_token text, p_category text, p_rounds int)
+  p_code text, p_token text, p_category text, p_rounds int, p_bonus boolean)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_me shateh_players; v_room shateh_rooms;
 begin
@@ -393,8 +413,9 @@ begin
   if not v_me.is_host then raise exception 'المضيف فقط يقدر يغيّر الإعدادات'; end if;
   if v_room.phase <> 'lobby' then raise exception 'الإعدادات تتغير قبل بدء المباراة فقط'; end if;
   if p_category not in ('daily','food','travel','memories','mixed') then p_category := v_room.category; end if;
-  if p_rounds not in (5,10) then p_rounds := v_room.total_rounds; end if;
-  update shateh_rooms set category = p_category, total_rounds = p_rounds, updated_at = now()
+  if p_rounds not in (3,5,10) then p_rounds := v_room.total_rounds; end if;
+  p_bonus := coalesce(p_bonus, false) and p_rounds in (5,10);
+  update shateh_rooms set category = p_category, total_rounds = p_rounds, bonus = p_bonus, updated_at = now()
    where code = v_room.code;
   return jsonb_build_object('ok', true);
 end $$;
@@ -415,6 +436,13 @@ begin
   if v_active < 3 then raise exception 'تحتاجون ٣ لاعبين على الأقل لبدء اللعب'; end if;
 
   if v_room.phase = 'reveal' and v_room.round_no >= v_room.total_rounds then
+    if not v_room.bonus then
+      update shateh_rooms
+         set phase = 'final', box_value = null, box_winner_id = null,
+             box_applied = false, updated_at = now()
+       where code = v_room.code;
+      return jsonb_build_object('ok', true, 'phase', 'final');
+    end if;
     select id into v_winner from shateh_players
      where room_code = v_room.code and active order by random() limit 1;
     delete from shateh_box_opens where room_code = v_room.code;
@@ -616,10 +644,10 @@ revoke all on function public.shateh__finalize_box(text) from public, anon, auth
 revoke all on function public.shateh__maybe_advance(text) from public, anon, authenticated;
 revoke all on function public.shateh__player_left(text,uuid) from public, anon, authenticated;
 
-grant execute on function public.shateh_create_room(text,text,text,text,int) to anon, authenticated;
+grant execute on function public.shateh_create_room(text,text,text,text,int,boolean) to anon, authenticated;
 grant execute on function public.shateh_join_room(text,text,text,text) to anon, authenticated;
 grant execute on function public.shateh_state(text,text) to anon, authenticated;
-grant execute on function public.shateh_update_settings(text,text,text,int) to anon, authenticated;
+grant execute on function public.shateh_update_settings(text,text,text,int,boolean) to anon, authenticated;
 grant execute on function public.shateh_start_round(text,text,text,text,text,boolean,text) to anon, authenticated;
 grant execute on function public.shateh_answer(text,text,text) to anon, authenticated;
 grant execute on function public.shateh_to_vote(text,text) to anon, authenticated;
