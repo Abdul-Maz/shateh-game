@@ -309,6 +309,26 @@ const CATEGORY_LABELS = {mixed:"مختلط",daily:"يوميات",food:"أكل و
 
 function boxValueFor(rounds){ return rounds === 5 ? 2 : 1; }
 
+/* خيارات الجولات المعتمدة: ٣/٥/١٠ بدون صندوق، و٥/١٠ مع صندوق الحظ */
+const ROUND_OPTIONS = [
+  {value:"3", rounds:3, bonus:false, label:"3 جولات"},
+  {value:"5", rounds:5, bonus:false, label:"5 جولات"},
+  {value:"10", rounds:10, bonus:false, label:"10 جولات"},
+  {value:"5b", rounds:5, bonus:true, label:"5 جولات 🎁 +2"},
+  {value:"10b", rounds:10, bonus:true, label:"10 جولات 🎁 +1"}
+];
+function parseRoundOption(value){
+  return ROUND_OPTIONS.find(o => o.value === String(value)) || ROUND_OPTIONS[3];
+}
+function roundOptionValue(rounds, bonus){
+  const o = ROUND_OPTIONS.find(x => x.rounds === Number(rounds) && x.bonus === !!bonus);
+  return o ? o.value : "5b";
+}
+function roundsChipsHTML(name, current){
+  return chipsHTML(name, ROUND_OPTIONS.slice(0,3), current) +
+         chipsHTML(name, ROUND_OPTIONS.slice(3), current);
+}
+
 /* اختيار زوج أسئلة غير مستخدم في الجلسة؛ used مجموعة مفاتيح "cat:idx" */
 function pickPair(category, used){
   const cats = category === "mixed" ? ["daily","food","travel","memories"] : [category];
@@ -337,10 +357,11 @@ function computeReveal(playerCount, oddIdx, votes){
 
 /* ================= لعبة الجوال الواحد (منطق نقي قابل للاختبار) ================= */
 class LocalGame{
-  constructor(names, category, totalRounds, used){
+  constructor(names, category, totalRounds, used, bonus){
     this.names = names.slice();
     this.category = category;
     this.totalRounds = totalRounds;
+    this.bonus = !!bonus && (totalRounds === 5 || totalRounds === 10);
     this.used = used || new Set();
     this.scores = names.map(()=>0);
     this.round = 0;
@@ -356,6 +377,7 @@ class LocalGame{
   }
   startRound(){
     if(this.phase === "reveal" && this.round >= this.totalRounds){
+      if(!this.bonus){ this.phase = "final"; return this.phase; }
       this.phase = "box";
       this.boxWinner = Math.floor(Math.random()*this.names.length);
       this.boxOpened = this.names.map(()=>false);
@@ -550,9 +572,9 @@ const Room = {
 function inviteLink(code){
   return location.origin + location.pathname + "#room=" + code;
 }
-async function roomCreate(name, category, rounds){
+async function roomCreate(name, category, rounds, bonus){
   Room.name = name; Room.token = randId(); Room.joinKey = randId();
-  const res = await rpc("shateh_create_room", {p_name:name, p_join_key:Room.joinKey, p_token:Room.token, p_category:category, p_rounds:rounds});
+  const res = await rpc("shateh_create_room", {p_name:name, p_join_key:Room.joinKey, p_token:Room.token, p_category:category, p_rounds:rounds, p_bonus:!!bonus});
   Room.code = res.code; Room.save();
   enterRoom();
 }
@@ -644,7 +666,7 @@ function renderRoom(st){
       <button class="btn soft" id="copyLink" type="button">نسخ رابط الدعوة 🔗</button></div>
       <div class="card"><h2>اللي دخلوا (${active.length} من 12)</h2>${playersListHTML(st,null)}
       ${me.is_host ? `<h3>نوع الأسئلة</h3>${chipsHTML("cat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), st.category)}
-        <h3>عدد الجولات</h3>${chipsHTML("rounds", [{value:5,label:"5 جولات 🎁 +2"},{value:10,label:"10 جولات 🎁 +1"}], st.total_rounds)}
+        <h3>عدد الجولات</h3>${roundsChipsHTML("rounds", roundOptionValue(st.total_rounds, st.bonus))}
         <button class="btn gold" id="startBtn" ${active.length<3?"disabled":""} type="button">${active.length>=3?`ابدأوا اللعبة (${active.length} لاعبين)`:`بانتظار ${3-active.length} ${3-active.length===1?"لاعب":"لاعبين"} على الأقل`}</button>`
       : `<p class="bigCenter">دخلت الغرفة — بانتظار صاحب الغرفة يبدأ اللعبة…</p>`}
       </div></div>`;
@@ -660,8 +682,8 @@ function renderRoom(st){
       catch(e){ toast(link); }
     });
     if(me.is_host){
-      wireChips(app, "cat", v=>roomAction("shateh_update_settings",{p_category:v,p_rounds:st.total_rounds}).catch(()=>{}));
-      wireChips(app, "rounds", v=>roomAction("shateh_update_settings",{p_category:st.category,p_rounds:Number(v)}).catch(()=>{}));
+      wireChips(app, "cat", v=>roomAction("shateh_update_settings",{p_category:v,p_rounds:st.total_rounds,p_bonus:!!st.bonus}).catch(()=>{}));
+      wireChips(app, "rounds", v=>{ const o=parseRoundOption(v); roomAction("shateh_update_settings",{p_category:st.category,p_rounds:o.rounds,p_bonus:o.bonus}).catch(()=>{}); });
       const sb = $("#startBtn");
       if(sb) sb.addEventListener("click", ()=>hostStartRound(st));
     }
@@ -760,7 +782,7 @@ function renderRoom(st){
         `<div class="answerCard playing-card ${a.is_odd?"odd":""}">${a.skipped?"(تخطّى)":esc(a.answer)}
          <div class="who">${esc(a.name)}${a.is_odd?" • صاحب السؤال الشاطح":""} • أخذ ${(res.counts||{})[a.player_id]||0} ${((res.counts||{})[a.player_id]||0)===1?"صوت":"أصوات"} • ${((res.gained||{})[a.player_id]||0)>0?`+${(res.gained||{})[a.player_id]} نقطة`:"بدون نقاط"}</div></div>`).join("")}</div>
       <h2>ترتيب النقاط</h2>${standingsHTML(st.players.filter(p=>p.active||p.score>0).map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score))}
-      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${st.round_no>=st.total_rounds?"خلصت الجولات — يلا صناديق الحظ":`يلا الجولة ${st.round_no+1}`}</button>`
+      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${st.round_no>=st.total_rounds?(st.bonus?"خلصت الجولات — يلا صناديق الحظ":"خلصت الجولات — شوفوا النتيجة النهائية"):`يلا الجولة ${st.round_no+1}`}</button>`
                    : `<p class="muted">بانتظار المضيف…</p>`}</div>`;
     app.innerHTML = html + footerHTML();
     const nb = $("#nextBtn");
@@ -799,8 +821,8 @@ function renderRoom(st){
     const winner = st.players.find(p=>p.id===st.box_winner_id);
     html += `<div class="card" style="text-align:center"><div class="huge">🏆</div>
       <p class="bigCenter revealName" style="font-size:30px">${st.phase==="ended"?"انتهت المباراة لأن العدد قلّ عن ٣":(list.length>1&&list[0].score===list[1].score?"تعادل على الصدارة!":"بطل السؤال الشاطح")}</p>
-      ${st.phase==="final"&&list.length?`<p class="bigCenter">${esc(list.filter(x=>x.score===list[0].score).map(x=>x.name).join(" و"))} بـ${list[0].score} ${list[0].score===1?"نقطة":"نقاط"} من ${st.total_rounds} جولات وصندوق الحظ</p>`:""}
-      ${st.phase==="final"&&winner?`<p class="muted">صندوق الحظ راح لـ${esc(winner.name)} — أخذ النقطة الإضافية (+${st.box_value}) 🎁</p>`:""}
+      ${st.phase==="final"&&list.length?`<p class="bigCenter">${esc(list.filter(x=>x.score===list[0].score).map(x=>x.name).join(" و"))} بـ${list[0].score} ${list[0].score===1?"نقطة":"نقاط"} من ${st.total_rounds} جولات${st.bonus?" وصندوق الحظ":""}</p>`:""}
+      ${st.phase==="final"&&st.bonus&&winner?`<p class="muted">صندوق الحظ راح لـ${esc(winner.name)} — أخذ النقطة الإضافية (+${st.box_value}) 🎁</p>`:""}
       ${podiumHTML(list)}${standingsHTML(list)}
       ${me.is_host ? `<button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس اللاعبين</button>`
                    : `<p class="muted">بانتظار صاحب الغرفة يقرر: مباراة جديدة أو نهاية الليلة.</p>`}
@@ -824,8 +846,8 @@ async function hostStartRound(st){
 
 /* ================= واجهة الجوال الواحد ================= */
 const Local = { game:null, used:new Set(), step:"pass", idx:0, shuffled:null, draftVote:null, boxResult:null };
-function startLocal(names, category, rounds){
-  Local.game = new LocalGame(names, category, rounds, Local.used);
+function startLocal(names, category, rounds, bonus){
+  Local.game = new LocalGame(names, category, rounds, Local.used, bonus);
   App.mode = "local";
   $("#exitBtn").style.display = "block";
   localNextRound();
@@ -834,12 +856,13 @@ function localNextRound(){
   const g = Local.game;
   g.startRound();
   if(g.phase === "box"){ Local.step="boxPass"; Local.idx=0; }
+  else if(g.phase === "final"){ Local.step="final"; }
   else { Local.step="pass"; Local.idx=0; }
   renderLocal();
 }
 function renderLocal(){
   const g = Local.game, app = $("#app");
-  let html = headerHTML(g.phase==="box"||Local.step==="final" ? `صندوق الحظ +${boxValueFor(g.totalRounds)}` : `الجولة ${g.round} من ${g.totalRounds}`);
+  let html = headerHTML(g.phase==="box" ? `صندوق الحظ +${boxValueFor(g.totalRounds)}` : Local.step==="final" ? "النتيجة النهائية" : `الجولة ${g.round} من ${g.totalRounds}`);
   const roundLine = g.round ? `<p class="muted">الجولة ${g.round} من ${g.totalRounds} • ${esc(CATEGORY_LABELS[g.category])}</p>` : "";
 
   if(Local.step === "pass" || Local.step === "votePass" || Local.step === "boxPass"){
@@ -920,7 +943,7 @@ function renderLocal(){
         `<div class="answerCard playing-card ${i===g.oddIdx?"odd":""}">${esc(a)}
          <div class="who">${esc(g.names[i])}${i===g.oddIdx?" • صاحب السؤال الشاطح":""} • أخذ ${res.counts[i]} ${res.counts[i]===1?"صوت":"أصوات"} • ${res.gained[i]>0?`+${res.gained[i]} نقطة`:"بدون نقاط"}</div></div>`).join("")}</div>
       <h2>ترتيب النقاط</h2>${standingsHTML(g.standings())}
-      <button class="btn gold" id="nextBtn" type="button">${g.round>=g.totalRounds?"خلصت الجولات — يلا صناديق الحظ":`يلا الجولة ${g.round+1}`}</button></div>`;
+      <button class="btn gold" id="nextBtn" type="button">${g.round>=g.totalRounds?(g.bonus?"خلصت الجولات — يلا صناديق الحظ":"خلصت الجولات — شوفوا النتيجة النهائية"):`يلا الجولة ${g.round+1}`}</button></div>`;
     app.innerHTML = html + footerHTML();
     $("#nextBtn").addEventListener("click", localNextRound);
     return;
@@ -955,8 +978,8 @@ function renderLocal(){
     const list = g.standings();
     html += `<div class="card" style="text-align:center"><div class="huge">🏆</div>
       <p class="bigCenter revealName" style="font-size:30px">${list.length>1&&list[0].score===list[1].score?"تعادل على الصدارة!":"بطل السؤال الشاطح"}</p>
-      <p class="bigCenter">${esc(list.filter(x=>x.score===list[0].score).map(x=>x.name).join(" و"))} بـ${list[0].score} ${list[0].score===1?"نقطة":"نقاط"} من ${g.totalRounds} جولات وصندوق الحظ</p>
-      <p class="muted">صندوق الحظ راح لـ${esc(g.names[g.boxWinner])} — أخذ النقطة الإضافية (+${boxValueFor(g.totalRounds)}) 🎁</p>
+      <p class="bigCenter">${esc(list.filter(x=>x.score===list[0].score).map(x=>x.name).join(" و"))} بـ${list[0].score} ${list[0].score===1?"نقطة":"نقاط"} من ${g.totalRounds} جولات${g.bonus?" وصندوق الحظ":""}</p>
+      ${g.bonus&&g.boxWinner>=0?`<p class="muted">صندوق الحظ راح لـ${esc(g.names[g.boxWinner])} — أخذ النقطة الإضافية (+${boxValueFor(g.totalRounds)}) 🎁</p>`:""}
       ${podiumHTML(list)}${standingsHTML(list)}
       <button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس اللاعبين</button></div>`;
     app.innerHTML = html + footerHTML();
@@ -968,7 +991,7 @@ function renderLocal(){
 }
 
 /* ================= الصفحة الرئيسية ================= */
-const App = { mode:"home", homeCat:"mixed", homeRounds:5, localCat:"mixed", localRounds:5, localNames:["","","",""] };
+const App = { mode:"home", homeCat:"mixed", homeRounds:"5b", localCat:"mixed", localRounds:"5b", localNames:["","","",""] };
 function renderHome(prefillCode){
   App.mode = "home";
   $("#exitBtn").style.display = "none";
@@ -987,8 +1010,8 @@ function renderHome(prefillCode){
   </div>
   <div class="card panel" id="setupCard" style="margin-top:16px;border-radius:24px;padding:16px">
     <h3>عدد الجولات</h3>
-    ${chipsHTML("homeRounds", [{value:5,label:"5 جولات 🎁 +2"},{value:10,label:"10 جولات 🎁 +1"}], App.homeRounds)}
-    <p class="pointsNote" style="margin-top:0"><span aria-hidden>🎁</span><span>بعد الجولة الأخيرة كل واحد يفتح صندوقه — واحد بس يطلع له نقطة إضافية (+2 في 5 جولات، +1 في 10)، والباقي صفر.</span></p>
+    ${roundsChipsHTML("homeRounds", App.homeRounds)}
+    <p class="pointsNote" style="margin-top:0"><span aria-hidden>🎁</span><span>في أوضاع صندوق الحظ: بعد الجولة الأخيرة كل واحد يفتح صندوقه — واحد بس يطلع له نقطة إضافية (+2 في 5 جولات، +1 في 10)، والباقي صفر.</span></p>
     <h3 style="margin-top:24px">نوع الأسئلة</h3>
     ${chipsHTML("homeCat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), App.homeCat)}
     <div id="roomForm">
@@ -1019,7 +1042,7 @@ function renderHome(prefillCode){
   </div>` + footerHTML();
   const app = $("#app");
   wireChips(app, "homeCat", v=>{ App.homeCat=v; App.localCat=v; });
-  wireChips(app, "homeRounds", v=>{ App.homeRounds=Number(v); App.localRounds=Number(v); });
+  wireChips(app, "homeRounds", v=>{ App.homeRounds=v; App.localRounds=v; });
   function setMode(mode){
     const room = mode === "room";
     $("#roomForm").style.display = room ? "" : "none";
@@ -1067,7 +1090,8 @@ function renderHome(prefillCode){
   $("#createBtn").addEventListener("click", async (e)=>{
     const n = myName(); if(!n) return;
     e.target.disabled = true;
-    try{ await roomCreate(n, App.homeCat, App.homeRounds); }
+    const o = parseRoundOption(App.homeRounds);
+    try{ await roomCreate(n, App.homeCat, o.rounds, o.bonus); }
     catch(err){ toast(err.message); e.target.disabled=false; }
   });
   $("#joinBtn").addEventListener("click", async (e)=>{
@@ -1082,7 +1106,8 @@ function renderHome(prefillCode){
     const names = App.localNames.map(n=>n.trim()).filter(Boolean);
     if(names.length<3){ toast("تحتاجون ٣ لاعبين على الأقل"); return; }
     if(new Set(names).size !== names.length){ toast("الأسماء لازم تكون مختلفة"); return; }
-    startLocal(names, App.localCat, App.localRounds);
+    const o = parseRoundOption(App.localRounds);
+    startLocal(names, App.localCat, o.rounds, o.bonus);
   });
 }
 
@@ -1122,7 +1147,7 @@ if(typeof document !== "undefined" && document.getElementById("app")){
   if(m) toast("اكتب اسمك واضغط «ادخل»");
 }
 if(typeof module !== "undefined" && module.exports){
-  module.exports = {BANK, CATEGORIES, boxValueFor, pickPair, computeReveal, LocalGame};
+  module.exports = {BANK, CATEGORIES, ROUND_OPTIONS, parseRoundOption, roundOptionValue, boxValueFor, pickPair, computeReveal, LocalGame};
 }
 </script>
 </body>
