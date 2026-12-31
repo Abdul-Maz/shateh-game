@@ -183,6 +183,12 @@ details.how ol{font-size:17px;line-height:1.9;margin:4px 0 12px;padding-inline-s
  .answers{grid-template-columns:1fr 1fr}
  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 }
+
+/* perf: lighter on mobile */
+@media (max-width:700px){
+ *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .float-q,.twinkle,.box-wiggle,.pulse-dot{animation:none!important}
+}
 </style>
 </head>
 <body>
