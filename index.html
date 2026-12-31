@@ -453,7 +453,7 @@ function heroHTML(){
       <p class="heroDesc">لعبة تجمع الأصحاب بأسئلة غريبة ومواقف تضحك!<br>الكل يجاوب على نفس السؤال… إلا واحد، سؤاله مختلف شوي.</p>
     </div>
     <div class="bannerWrap">
-      <img class="banner" src="hero-kashta.webp" width="1280" height="720" fetchpriority="high" decoding="async"
+      <img class="banner" src="hero-shateh.webp" width="1280" height="720" fetchpriority="high" decoding="async"
         alt="خيمة شعر بدوية وقدامها شبة نار بأجواء كشتة سعودية، حول النار أكواب كابتشينو ورقية حمراء نسكافيه 3 في 1 متناثرة بشكل عشوائي وجهاز تحريك حليب مرمي على جنب، وقطع مارشميلو وعلامات استفهام ملونة وعدسة مكبرة">
     </div>
     <div class="heroBottom">
@@ -633,7 +633,7 @@ function renderRoom(st){
   if(st.phase === "lobby"){
     const link = inviteLink(st.code);
     html += `<div class="pop-in" style="padding-top:24px;text-align:center">
-      <img class="banner small" src="hero-kashta.webp" width="1280" height="720" decoding="async" alt="خيمة شعر بدوية وقدامها شبة نار بأجواء كشتة سعودية، حول النار أكواب كابتشينو حمراء وقطع مارشميلو وعلامات استفهام ملونة">
+      <img class="banner small" src="hero-shateh.webp" width="1280" height="720" decoding="async" alt="خيمة شعر بدوية وقدامها شبة نار بأجواء كشتة سعودية، حول النار أكواب كابتشينو حمراء وقطع مارشميلو وعلامات استفهام ملونة">
       <p style="margin-top:24px;font-size:18px;font-weight:700;color:var(--dim)">رمز الغرفة — قولوه لأصدقاءكم</p>
       <div class="codeTiles" aria-label="رمز الغرفة ${esc(st.code)}">${esc(st.code).split("").map(c=>`<span class="playing-card">${c}</span>`).join("")}</div>
       <p class="muted" style="max-width:448px;margin:20px auto 0">كل لاعب يفتح نفس رابط اللعبة اللي فتحت منه، ويدخل الرمز واسمه — أو يمسح الكود ويدخل على طول.</p>
