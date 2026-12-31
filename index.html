@@ -5,101 +5,185 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>السؤال الشاطح ❓</title>
 <meta name="description" content="لعبة كشتة: واحد من الشلة يجاوب على سؤال مختلف… اكتشفوه!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--sky:#dff2ff;--sky2:#bfe6ff;--ink:#173a52;--blue:#0b7fc4;--blue2:#075f94;--gold:#f2b705;--red:#c62828;--card:#ffffff;--line:#bcdcf2}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
- background:linear-gradient(180deg,var(--sky2) 0%,var(--sky) 240px,#f4fbff 100%);min-height:100dvh}
-.wrap{max-width:620px;margin:0 auto;padding:14px 14px 96px}
-h1{font-size:40px;margin:6px 0 0;text-align:center;font-weight:900}
-.slogan{text-align:center;font-weight:800;color:var(--blue2);margin:4px 0 0;font-size:18px}
-.credit{text-align:center;color:#5b7d94;margin:2px 0 10px;font-size:13px;direction:ltr}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 3px 10px rgba(11,90,140,.10)}
-.card h2{margin:0 0 10px;font-size:23px}
-.btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;font-size:21px;font-weight:800;cursor:pointer;margin:9px 0;font-family:inherit;min-height:60px}
-.btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.45;cursor:default;transform:none}
-.primary{background:var(--blue);color:#fff}
-.gold{background:var(--gold);color:#3a2c00}
-.soft{background:#e6f4fd;color:var(--blue2);border:2px solid var(--line)}
-.danger{background:var(--red);color:#fff}
-input,textarea{width:100%;padding:15px;font-size:20px;border:2px solid var(--line);border-radius:14px;margin:6px 0 12px;font-family:inherit;background:#fff;text-align:center;color:var(--ink)}
-textarea{text-align:right;min-height:84px;resize:vertical}
+:root{color-scheme:light;--bg:#e8f5ff;--bg-2:#d6efff;--surface:#ffffff;--surface-2:#f2f9ff;--text:#0a2a5e;--dim:#4a6b94;--border:#c9e4f7;--accent:#00b8a9;--blue:#0057d9;--blue-deep:#0043ad;--navy:#0a2a5e;--sky:#1a9be0;--teal:#00b8a9;--gold:#ffb703;--gold-2:#ffd23f;--gold-soft:#fff4d6;--coral:#ff6b6b;--purple:#8b5cf6;--ink:#0a2a5e;--ink-dim:#4a6b94;--danger:#d64541;--radius:20px;--line:#c9e4f7;--card:#ffffff;--red:#b3352b;--font-sans:"Rubik",system-ui,sans-serif;--font-display:"Baloo Bhaijaan 2","Rubik",system-ui,sans-serif}
+body{margin:0;font-family:var(--font-sans);color:var(--text);min-height:100dvh;
+ background:radial-gradient(560px 300px at 88% -60px,rgba(255,255,255,.95),transparent 65%),radial-gradient(480px 260px at 4% 6%,rgba(255,255,255,.85),transparent 65%),radial-gradient(700px 420px at 50% 112%,rgba(0,184,169,.16),transparent 65%),linear-gradient(180deg,#eef8ff 0%,#dff2ff 45%,#cdeaff 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:radial-gradient(rgba(0,87,217,.1) 1.6px,transparent 2px),radial-gradient(rgba(255,107,107,.12) 1.6px,transparent 2px),radial-gradient(rgba(255,183,3,.16) 1.6px,transparent 2px);
+ background-size:150px 150px,210px 210px,260px 260px;background-position:18px 34px,84px 110px,150px 60px}
+.wrap{position:relative;z-index:1;max-width:768px;margin:0 auto;padding:0 16px 144px}
+.font-display{font-family:var(--font-display)}
+/* sticky top bar, as original */
+.topbar{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.75);box-shadow:0 6px 24px rgba(10,74,140,.08);backdrop-filter:blur(12px)}
+.topbar-in{max-width:768px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.topbar .wave{font-size:30px;line-height:1}
+.topbar .brand{font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:1;color:var(--blue)}
+.topbar .sep{width:1px;height:36px;background:var(--border)}
+.topbar .sub{font-size:14px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .sub b{display:block;font-family:var(--font-display);font-size:18px;color:var(--text);line-height:1.2}
+/* hero */
+.hero{position:relative;text-align:center;padding-top:16px}
+.hero .floatL{position:absolute;inset-inline-start:0;top:56px;font-size:36px;color:var(--gold)}
+.hero .floatR{position:absolute;inset-inline-end:0;top:80px;font-size:30px;color:var(--coral);animation-delay:.6s}
+.ready{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#fff4d6;padding:4px 16px;font-family:var(--font-display);font-weight:700;color:#b45309;box-shadow:0 6px 16px rgba(255,183,3,.3)}
+h1.gameTitle{font-family:var(--font-display);font-size:50px;font-weight:800;line-height:1.15;margin:8px 0 0}
+h1.gameTitle .b{color:var(--blue)} h1.gameTitle .t{color:#00a896}
+.title-sticker{text-shadow:0 3px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff,2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 10px 22px rgba(10,74,140,.28)}
+.underline{display:block;margin:-2px auto 0;width:144px}
+.heroDesc{margin:8px auto 0;max-width:448px;padding:0 28px;font-size:16px;font-weight:700;line-height:28px;color:var(--navy)}
+.bannerWrap{position:relative;margin-top:16px}
+.banner{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:28px;border:4px solid #fff;background:#a8dcff;box-shadow:0 20px 40px rgba(10,74,140,.22)}
+.banner.small{aspect-ratio:21/9;object-position:50% 38%;box-shadow:0 16px 32px rgba(10,74,140,.2)}
+.infoChips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;position:relative;z-index:1}
+.infoChips span{display:flex;min-height:36px;align-items:center;justify-content:center;gap:4px;white-space:nowrap;border-radius:999px;background:#fff;padding:6px 4px;font-size:11px;font-weight:900;line-height:1;color:var(--navy);box-shadow:0 8px 20px rgba(10,74,140,.16)}
+.quickBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.quickBtns button{border-radius:999px;padding:12px 16px;font-family:var(--font-display);font-size:18px;font-weight:800;cursor:pointer;min-height:52px}
+.btnJoin{border:2px solid var(--teal);background:#fff;color:#00a896;box-shadow:0 10px 24px rgba(0,184,169,.22)}
+/* sections + steps */
+.secTitle{margin-top:36px}
+.secTitle h2{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:36px;margin:0}
+.secTitle .hint{margin:4px 0 0;padding-inline-start:32px;font-size:14px;font-weight:500;color:var(--dim)}
+.q3d{font-family:var(--font-display);font-weight:800;line-height:1;text-shadow:0 2px 0 rgba(255,255,255,.9),0 5px 0 rgba(10,42,94,.14),0 10px 18px rgba(10,74,140,.22)}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.steps li{position:relative;overflow:hidden;border-radius:24px;padding:16px}
+.steps .num{position:absolute;top:-12px;inset-inline-end:8px;font-family:var(--font-display);font-size:60px;font-weight:800;color:rgba(0,87,217,.08)}
+.steps .ic{display:flex;height:44px;width:44px;align-items:center;justify-content:center;border-radius:16px;font-size:22px}
+.steps h3{margin:12px 0 0;font-family:var(--font-display);font-size:18px;font-weight:700}
+.steps p{margin:4px 0 0;font-size:14px;font-weight:500;line-height:24px;color:var(--dim)}
+.pointsNote{margin-top:12px;display:flex;align-items:flex-start;gap:10px;border-radius:24px;border:1px solid #ffd98a;background:var(--gold-soft);padding:14px 16px;font-weight:700;line-height:28px}
+/* panels & cards */
+.panel{background:var(--surface);border:1px solid var(--border);box-shadow:0 14px 32px rgba(10,74,140,.12)}
+.playing-card{background:linear-gradient(180deg,#fff,#f4faff);color:var(--ink);border:1px solid #d8ecfb;box-shadow:0 18px 36px rgba(10,74,140,.16),inset 0 1px 0 #fff}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 14px 32px rgba(10,74,140,.12);animation:pop-in .4s cubic-bezier(.2,.9,.3,1.2) both}
+.card h2{margin:0 0 10px;font-family:var(--font-display);font-size:23px;font-weight:800}
+.card h3{font-family:var(--font-display);font-size:18px;font-weight:700;margin:0}
+/* buttons */
+.gold-btn{background:linear-gradient(180deg,#1a7bff,var(--blue) 55%,var(--blue-deep));color:#fff;box-shadow:0 12px 26px rgba(0,87,217,.35),inset 0 2px 0 rgba(255,255,255,.35)}
+.gold-btn:active{transform:translateY(1px);box-shadow:0 6px 16px rgba(0,87,217,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+.gold-btn:disabled{opacity:.45;box-shadow:none}
+.btn{display:block;width:100%;border:0;border-radius:28px;padding:16px 24px;font-size:1.35rem;font-weight:800;cursor:pointer;margin:9px 0;font-family:var(--font-display);min-height:60px;transition:transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary,.btn.gold{background:linear-gradient(180deg,#1a7bff,var(--blue) 55%,var(--blue-deep));color:#fff;box-shadow:0 12px 26px rgba(0,87,217,.35),inset 0 2px 0 rgba(255,255,255,.35)}
+.btn.soft{background:#fff;color:var(--blue);border:2px solid var(--border);box-shadow:0 10px 24px rgba(0,87,217,.14)}
+.btn.danger{background:#b3352b;color:#fff;box-shadow:0 8px 20px rgba(179,53,43,.35)}
+input,textarea{width:100%;padding:10px 16px;font-size:18px;font-weight:700;border:2px solid var(--border);border-radius:20px;margin:6px 0 12px;font-family:inherit;background:#fff;color:var(--text);outline:none;min-height:52px}
+input::placeholder,textarea::placeholder{font-weight:500;color:rgba(74,107,148,.6)}
+input:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:84px;resize:vertical}
 label{font-weight:800}
-.row{display:flex;gap:9px}.row>*{flex:1}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
-.chip{flex:1 1 auto;padding:13px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;min-height:54px}
-.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-#exitBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-start:10px;z-index:60;background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-size:17px;font-weight:900;cursor:pointer;display:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.codeBig{font-size:56px;font-weight:900;letter-spacing:8px;text-align:center;direction:ltr;margin:6px 0;color:var(--blue2)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.chip{flex:1 1 auto;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--dim);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;min-height:48px;transition:all .15s}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 8px 20px rgba(0,87,217,.35)}
+#exitBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-end:12px;z-index:60;background:#b3352b;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:800;cursor:pointer;display:none;font-family:var(--font-display);box-shadow:0 8px 20px rgba(179,53,43,.35)}
+/* room code tiles */
+.codeTiles{display:flex;justify-content:center;gap:10px;direction:ltr;margin:16px 0 4px}
+.codeTiles span{display:flex;height:80px;width:64px;align-items:center;justify-content:center;border-radius:20px;border-bottom:4px solid var(--blue);font-family:var(--font-display);font-size:48px;font-weight:800;color:var(--blue)}
+.codeBig{font-family:var(--font-display);font-size:56px;font-weight:800;letter-spacing:8px;text-align:center;direction:ltr;margin:6px 0;color:var(--blue)}
 .players{list-style:none;margin:8px 0;padding:0}
-.players li{display:flex;align-items:center;gap:8px;background:#f0f8fe;border:2px solid var(--line);border-radius:14px;padding:11px 13px;margin:7px 0;font-size:19px;font-weight:700}
+.players li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:10px 16px;margin:8px 0;font-size:18px;font-weight:900;box-shadow:0 14px 32px rgba(10,74,140,.08)}
 .players li .grow{flex:1}
 .players li.out{opacity:.45}
-.badge{background:var(--gold);color:#3a2c00;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:900}
-.done{color:#1e8a3c;font-weight:900}
-.wait{color:#8aa5b8;font-weight:700}
-.mini{border:0;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
-.mini.skip{background:#fff3cd;color:#7a5b00;border:2px solid #f0d98c}
-.mini.remove{background:#fde3e3;color:var(--red);border:2px solid #f3b8b8}
-.qcard{background:linear-gradient(135deg,#0b7fc4,#075f94);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;margin:12px 0}
-.qcard .qlabel{font-size:16px;opacity:.85;font-weight:700}
-.qcard .qtext{font-size:27px;font-weight:900;line-height:1.5;margin-top:6px}
-.answers{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
-.answerCard{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;font-size:21px;font-weight:700;text-align:center}
-.answerCard .who{font-size:15px;color:#5b7d94;font-weight:800;margin-top:6px}
-.answerCard.odd{border-color:var(--gold);background:#fff9e0}
-.voteBtn{display:block;width:100%;text-align:right;background:#fff;border:3px solid var(--line);border-radius:16px;padding:16px;font-size:21px;font-weight:800;cursor:pointer;margin:8px 0;font-family:inherit;min-height:62px;color:var(--ink)}
-.voteBtn.sel{border-color:var(--blue);background:#e6f4fd}
-.bigCenter{text-align:center;font-size:22px;font-weight:800;line-height:1.7}
+.badge{background:var(--gold);color:var(--navy);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900}
+.done{color:#00897b;font-weight:900}
+.wait{color:var(--dim);font-weight:700}
+.mini{border:0;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;min-height:44px}
+.mini.skip{background:var(--gold-soft);color:#b45309;border:2px solid #ffd98a}
+.mini.remove{background:#ffe9e7;color:#b3352b;border:2px solid #ffc9c4}
+.qcard{border-radius:28px;padding:40px 24px;text-align:center;margin:16px auto;max-width:448px;animation:card-flip .55s cubic-bezier(.2,.8,.3,1.1) both}
+.qcard .qlabel{font-size:14px;color:var(--dim);font-weight:700}
+.qcard .qtext{font-family:var(--font-display);font-size:27px;font-weight:800;line-height:1.5;margin-top:6px;color:var(--navy)}
+.answers{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+.answerCard{border-radius:24px;padding:20px;font-size:20px;font-weight:700;text-align:center}
+.answerCard .who{font-size:14px;color:var(--dim);font-weight:800;margin-top:6px}
+.answerCard.odd{border:2px solid var(--gold);background:var(--gold-soft)}
+.voteBtn{display:block;width:100%;text-align:right;background:#fff;border:2px solid var(--border);border-radius:24px;padding:16px;font-size:20px;font-weight:800;cursor:pointer;margin:8px 0;font-family:inherit;min-height:62px;color:var(--text);box-shadow:0 14px 32px rgba(10,74,140,.08)}
+.voteBtn.sel{border-color:var(--blue);background:#e3f1ff;box-shadow:0 12px 28px rgba(0,87,217,.2)}
+.bigCenter{text-align:center;font-size:20px;font-weight:800;line-height:1.7}
 .huge{font-size:64px;text-align:center;margin:10px 0}
+.revealName{font-family:var(--font-display);animation:reveal-name .6s cubic-bezier(.2,.9,.3,1.3) both}
 .standings{list-style:none;margin:8px 0;padding:0}
-.standings li{display:flex;gap:8px;align-items:center;background:#f0f8fe;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:7px 0;font-size:20px;font-weight:800}
-.standings .pts{margin-inline-start:auto;background:var(--blue);color:#fff;border-radius:999px;padding:3px 14px}
-.standings li.first{background:#fff6d6;border-color:var(--gold)}
+.standings li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin:8px 0;font-size:19px;font-weight:900;box-shadow:0 14px 32px rgba(10,74,140,.08)}
+.standings .pts{margin-inline-start:auto;color:#b45309}
+.standings li.first{background:var(--gold-soft);border-color:#ffd98a}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 6px;text-align:center}
 .podium .col{flex:1;max-width:150px}
-.podium .bar{border-radius:14px 14px 0 0;color:#fff;font-weight:900;font-size:30px;display:flex;align-items:center;justify-content:center}
+.podium .bar{border-radius:14px 14px 0 0;color:#fff;font-family:var(--font-display);font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center}
 .podium .pname{font-weight:900;font-size:19px;margin-bottom:4px;word-break:break-word}
-details.how{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 16px;margin:12px 0}
-details.how summary{font-size:19px;font-weight:900;cursor:pointer;padding:10px 0}
-details.how ol{font-size:18px;line-height:1.9;margin:4px 0 12px;padding-inline-start:22px}
-.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;z-index:80;background:#173a52;color:#fff;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:800;text-align:center;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-.modalBack{position:fixed;inset:0;background:rgba(10,40,60,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:20px}
-.modal{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
-.modal p{font-size:21px;font-weight:800;line-height:1.6}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.modeBtn{border-radius:24px;border:2px solid var(--border);background:#fff;padding:16px;text-align:right;cursor:pointer;font-family:inherit;box-shadow:0 14px 32px rgba(10,74,140,.12)}
+.modeBtn.on{border-color:var(--blue);background:#e3f1ff;box-shadow:0 12px 28px rgba(0,87,217,.2)}
+.modeBtn .ic{display:flex;height:44px;width:44px;align-items:center;justify-content:center;border-radius:16px;background:#e3f1ff;color:var(--blue);font-size:22px}
+.modeBtn.on .ic{background:var(--blue);color:#fff}
+.modeBtn b{display:block;margin-top:12px;font-family:var(--font-display);font-size:18px;font-weight:700;line-height:24px}
+.modeBtn span.t{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:24px;color:var(--dim)}
+.divider{display:flex;align-items:center;gap:12px;margin:24px 0}
+.divider i{height:1px;flex:1;background:var(--border)}
+details.how{background:#fff;border:1px solid var(--border);border-radius:24px;padding:6px 16px;margin:12px 0;box-shadow:0 14px 32px rgba(10,74,140,.12)}
+details.how summary{font-family:var(--font-display);font-size:19px;font-weight:800;cursor:pointer;padding:10px 0}
+details.how ol{font-size:17px;line-height:1.9;margin:4px 0 12px;padding-inline-start:22px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;z-index:80;background:#ffe9e7;color:#b3352b;border:1px solid #ffc9c4;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:700;text-align:center;display:none;box-shadow:0 16px 36px rgba(179,53,43,.28)}
+.modalBack{position:fixed;inset:0;background:rgba(10,42,94,.45);z-index:90;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:24px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 18px 36px rgba(10,74,140,.25)}
+.modal p{font-size:19px;font-weight:700;line-height:1.7}
 #qrBox{display:flex;justify-content:center;margin:10px 0}
-#qrBox img,#qrBox canvas{border:8px solid #fff;border-radius:12px;box-shadow:0 2px 10px rgba(11,90,140,.18)}
-.muted{color:#5b7d94;font-size:16px;text-align:center}
-.banner{width:100%;height:auto;display:block;border-radius:20px}
-.nameRow{display:flex;gap:8px;align-items:center}
+#qrBox img,#qrBox canvas{border:8px solid #fff;border-radius:16px;box-shadow:0 14px 32px rgba(10,74,140,.16)}
+.muted{color:var(--dim);font-size:15px;font-weight:500;text-align:center;line-height:1.8}
+.nameRow{display:flex;gap:10px;align-items:center}
 .nameRow input{flex:1}
-.nameRow .del{flex:0 0 auto;width:52px;height:56px;border-radius:14px;border:2px solid #f3b8b8;background:#fde3e3;color:var(--red);font-size:22px;font-weight:900;cursor:pointer;margin-bottom:12px}
-@media (min-width:700px){
- .wrap{max-width:860px;padding:22px 22px 100px}
- h1{font-size:52px}.slogan{font-size:21px}
- .answers{grid-template-columns:1fr 1fr}
- .qcard .qtext{font-size:32px}
- .btn{font-size:23px}
+.nameRow .del{flex:0 0 auto;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--dim);font-size:18px;font-weight:900;cursor:pointer;margin-bottom:12px}
+.addPlayer{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:2px dashed rgba(0,87,217,.4);background:rgba(255,255,255,.7);padding:8px 20px;font-weight:700;color:var(--blue);cursor:pointer;font-family:inherit;min-height:44px}
+.footerSlogan{margin:40px auto 0;width:fit-content;border-radius:999px;background:rgba(227,241,255,.85);padding:8px 20px;text-align:center;font-family:var(--font-display);font-weight:700;color:var(--blue);box-shadow:0 8px 20px rgba(10,74,140,.12)}
+.footerCredit{margin-top:12px;text-align:center;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--dim);direction:ltr}
+@keyframes pop-in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.pop-in{animation:pop-in .4s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes card-flip{from{opacity:0;transform:perspective(900px) rotateY(72deg) rotate(-2deg) translateY(16px)}to{opacity:1;transform:perspective(900px) rotateY(0) rotate(-1deg)}}
+.card-flip{animation:card-flip .55s cubic-bezier(.2,.8,.3,1.1) both}
+@keyframes float-q{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+.float-q{animation:float-q 3s ease-in-out infinite;display:inline-block}
+@keyframes reveal-name{0%{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes pulse-dot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.pulse-dot{animation:pulse-dot 1.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.85) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+.twinkle{animation:twinkle 2.6s ease-in-out infinite;display:inline-block}
+@keyframes box-wiggle{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-7px)}}
+.box-wiggle{animation:box-wiggle 1.7s ease-in-out infinite;display:inline-block}
+@media (prefers-reduced-motion:reduce){.pop-in,.card-flip,.float-q,.pulse-dot,.twinkle,.box-wiggle,.card,.qcard{animation:none}}
+@media (min-width:640px){
+ h1.gameTitle{font-size:72px}.underline{width:176px}.heroDesc{font-size:18px;line-height:32px;padding:0}
+ .infoChips{gap:8px}.infoChips span{font-size:14px;padding:6px 12px;gap:6px}
+ .banner{border-radius:32px}.answers{grid-template-columns:1fr 1fr}
 }
-@media (min-width:900px) and (orientation:landscape){
- .wrap{max-width:1020px}
- .answers{grid-template-columns:1fr 1fr 1fr}
+@media (min-width:1024px){
+ .wrap{max-width:1024px}.topbar-in{max-width:1024px}
+ .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:48px;text-align:right;padding-top:40px}
+ .hero .floatL,.hero .floatR{display:none}
+ .heroText{grid-column:1;grid-row:1}.bannerWrap{grid-column:2;grid-row:1/span 2;margin-top:0}
+ .heroBottom{grid-column:1;grid-row:2;margin-top:24px}
+ .underline{margin-inline:0}.heroDesc{margin-inline:0}
+ .steps{grid-template-columns:repeat(4,1fr)}
+ .answers{grid-template-columns:1fr 1fr}
  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 }
 </style>
 </head>
 <body>
-<button id="exitBtn" type="button">خروج ✕</button>
+<button id="exitBtn" type="button" aria-label="خروج من المباراة والعودة للرئيسية">خروج</button>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="modalBack" id="modalBack">
   <div class="modal">
     <p id="modalText"></p>
-    <button class="btn danger" id="modalYes" type="button">إيه، خروج</button>
-    <button class="btn soft" id="modalNo" type="button">لا، أكمّل اللعب</button>
+    <button class="btn danger" id="modalYes" type="button">أيوه، خروج</button>
+    <button class="btn soft" id="modalNo" type="button">لا، كمّل اللعب</button>
   </div>
 </div>
 <script>
@@ -220,8 +304,8 @@ memories:{label:"ذكريات",pairs:[
 ["وش شي من زمان تتمنى يرجع؟","وش شي من اليوم تتمنى كان موجود زمان؟"]
 ]}
 };
-const CATEGORIES = ["daily","food","travel","memories","mixed"];
-const CATEGORY_LABELS = {daily:"يوميات",food:"أكل",travel:"سفر",memories:"ذكريات",mixed:"مختلط 🎲"};
+const CATEGORIES = ["mixed","daily","food","travel","memories"];
+const CATEGORY_LABELS = {mixed:"مختلط",daily:"يوميات",food:"أكل وشرب",travel:"سفر وطلعات",memories:"ذكريات ووناسة"};
 
 function boxValueFor(rounds){ return rounds === 5 ? 2 : 1; }
 
@@ -346,60 +430,61 @@ function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.style.display = "block";
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.style.display="none"; }, 3400);
 }
-function bannerSVG(){
-  return `<svg class="banner" viewBox="0 0 800 300" role="img" aria-label="كشتة: خيمة شعر ونار ومارشميلو">
-  <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#8fd0f7"/><stop offset="1" stop-color="#dff2ff"/></linearGradient></defs>
-  <rect width="800" height="300" fill="url(#skyG)"/>
-  <circle cx="690" cy="52" r="30" fill="#ffd94d"/>
-  <ellipse cx="140" cy="52" rx="62" ry="20" fill="#ffffff" opacity=".9"/>
-  <ellipse cx="470" cy="38" rx="50" ry="16" fill="#ffffff" opacity=".8"/>
-  <path d="M0 300 L0 238 Q200 208 420 232 T800 226 L800 300 Z" fill="#f2ddae"/>
-  <path d="M0 300 L0 262 Q260 238 520 256 T800 252 L800 300 Z" fill="#e8cd8d"/>
-  <!-- خيمة شعر -->
-  <g>
-    <path d="M96 252 L232 118 L368 252 Z" fill="#4a3524"/>
-    <path d="M96 252 L232 118 L368 252 L338 252 L232 146 L126 252 Z" fill="#5d4430"/>
-    <path d="M196 252 L232 176 L268 252 Z" fill="#241708"/>
-    <path d="M140 214 L324 214" stroke="#d9b878" stroke-width="7"/>
-    <path d="M168 182 L296 182" stroke="#d9b878" stroke-width="7"/>
-    <line x1="232" y1="118" x2="232" y2="92" stroke="#4a3524" stroke-width="6"/>
-    <circle cx="232" cy="88" r="7" fill="#c62828"/>
-  </g>
-  <!-- نخلة -->
-  <g stroke="#2e7d32" stroke-width="9" fill="none" stroke-linecap="round">
-    <path d="M716 252 Q706 190 720 140" stroke="#8a6a3b" stroke-width="13"/>
-    <path d="M720 140 Q680 108 640 122"/><path d="M720 140 Q724 102 762 92"/>
-    <path d="M720 140 Q756 116 786 132"/><path d="M720 140 Q692 112 668 96"/>
-  </g>
-  <!-- نار الكشتة -->
-  <g>
-    <ellipse cx="520" cy="262" rx="72" ry="14" fill="#d9b878"/>
-    <rect x="468" y="250" width="104" height="15" rx="7" fill="#7a4a21" transform="rotate(-8 520 257)"/>
-    <rect x="468" y="250" width="104" height="15" rx="7" fill="#96602c" transform="rotate(9 520 257)"/>
-    <path d="M520 176 Q556 222 540 252 Q520 266 500 252 Q484 222 520 176Z" fill="#f28c1e"/>
-    <path d="M520 206 Q542 232 532 252 Q520 260 508 252 Q498 232 520 206Z" fill="#ffc61a"/>
-    <path d="M520 230 Q532 244 526 254 Q520 258 514 254 Q508 244 520 230Z" fill="#fff3b0"/>
-    <!-- أعواد مارشميلو -->
-    <line x1="428" y1="262" x2="492" y2="216" stroke="#8a6a3b" stroke-width="5" stroke-linecap="round"/>
-    <rect x="486" y="202" width="24" height="20" rx="7" fill="#ffffff" transform="rotate(-32 498 212)"/>
-    <line x1="618" y1="262" x2="552" y2="214" stroke="#8a6a3b" stroke-width="5" stroke-linecap="round"/>
-    <rect x="534" y="200" width="24" height="20" rx="7" fill="#ffe3ee" transform="rotate(30 546 210)"/>
-  </g>
-  <!-- علامات استفهام -->
-  <g font-family="system-ui,sans-serif" font-weight="900" fill="#0b7fc4">
-    <text x="396" y="96" font-size="54">؟</text>
-    <text x="452" y="66" font-size="38" fill="#f2a007">؟</text>
-    <text x="356" y="58" font-size="32" fill="#c62828">؟</text>
-    <text x="606" y="104" font-size="42">؟</text>
-  </g>
-  </svg>`;
+function topbarHTML(sub){
+  return `<header class="topbar"><div class="topbar-in">
+    <span class="wave" aria-hidden>🌊</span><span class="brand">موج</span>
+    <span class="sep" aria-hidden></span>
+    <span class="sub">${sub ? `<b>السؤال الشاطح</b>${esc(sub)}` : "لعبة أسئلة وكشف للأصدقاء"}</span>
+  </div></header>`;
 }
-function headerHTML(){
-  return bannerSVG() +
-    `<h1>السؤال الشاطح</h1>
-     <p class="slogan">اسأل • اضحك • اكتشف أصحابك أكثر</p>
-     <p class="credit">Developed by Abdullah Almazrooa</p>`;
+function headerHTML(sub){ return topbarHTML(sub); }
+function footerHTML(){
+  return `<p class="footerSlogan">اسأل <span style="color:var(--coral)">•</span> اضحك <span style="color:var(--gold)">•</span> اكتشف أصحابك أكثر</p>
+  <p class="footerCredit" dir="ltr" lang="en">Developed by Abdullah Almazrooa</p>`;
+}
+function heroHTML(){
+  return `<section class="hero">
+    <span aria-hidden class="float-q q3d floatL">؟</span>
+    <span aria-hidden class="float-q q3d floatR">؟</span>
+    <div class="heroText">
+      <p class="ready">✨ جاهز؟</p>
+      <h1 class="gameTitle title-sticker"><span class="b">السؤال</span> <span class="t">الشاطح</span></h1>
+      <svg aria-hidden viewBox="0 0 220 14" class="underline"><path d="M4 10C60 2 160 2 216 8" fill="none" stroke="#ffb703" stroke-width="6" stroke-linecap="round"/></svg>
+      <p class="heroDesc">لعبة تجمع الأصحاب بأسئلة غريبة ومواقف تضحك!<br>الكل يجاوب على نفس السؤال… إلا واحد، سؤاله مختلف شوي.</p>
+    </div>
+    <div class="bannerWrap">
+      <img class="banner" src="hero-kashta.webp" width="1280" height="720" fetchpriority="high" decoding="async"
+        alt="خيمة شعر بدوية وقدامها شبة نار بأجواء كشتة سعودية، حول النار أكواب كابتشينو ورقية حمراء نسكافيه 3 في 1 متناثرة بشكل عشوائي وجهاز تحريك حليب مرمي على جنب، وقطع مارشميلو وعلامات استفهام ملونة وعدسة مكبرة">
+    </div>
+    <div class="heroBottom">
+      <div class="infoChips">
+        <span>👥 من <bdi dir="ltr">3</bdi> إلى <bdi dir="ltr">12</bdi> لاعب</span>
+        <span>🕐 <bdi dir="ltr">15–25</bdi> دقيقة ضحك</span>
+        <span>🔎 أسئلة وكشف</span>
+      </div>
+      <div class="quickBtns">
+        <button type="button" class="gold-btn" id="quickCreate">🔑 افتح غرفة</button>
+        <button type="button" class="btnJoin" id="quickJoin">👤 ادخل برمز</button>
+      </div>
+    </div>
+  </section>`;
+}
+function sectionTitleHTML(title, hint){
+  return `<div class="secTitle"><h2><span aria-hidden class="q3d" style="font-size:30px;color:var(--coral)">؟</span>${title}</h2>${hint?`<p class="hint">${hint}</p>`:""}</div>`;
+}
+function stepsHTML(){
+  const steps = [
+    ["📱","#0057d9","سؤالك سرّي","كل واحد يوصله سؤاله على جواله ويكتب جوابه."],
+    ["🙈","#f43f5e","واحد شاطح","واحد منكم سؤاله مختلف شوي — وما يدري إنه الشاطح."],
+    ["💬","#00a896","نقاش وشك","الأجوبة تنعرض بدون أسماء، ناقشوها واشكّوا ببعض."],
+    ["🗳️","#d97706","تصويت سرّي","كل واحد يصوّت: أي جواب ما يركب على السؤال؟"]
+  ];
+  return sectionTitleHTML("كيف تمشي الجولة؟") +
+   `<ol class="steps">` + steps.map((x,i)=>
+    `<li class="panel"><span aria-hidden class="num">${i+1}</span>
+     <span class="ic" style="background:${x[1]}1f;color:${x[1]}">${x[0]}</span>
+     <h3>${x[2]}</h3><p>${x[3]}</p></li>`).join("") + `</ol>
+   <p class="pointsNote"><span aria-hidden style="color:#d97706">✨</span><span>النقاط: نقطة لكل من عرف صاحب السؤال الشاطح، ونقطة للشاطح إذا ما انكشف.</span></p>`;
 }
 function chipsHTML(name, options, current){
   return `<div class="chips" data-chips="${name}">` + options.map(o =>
@@ -424,7 +509,7 @@ function podiumHTML(list){
   const top = list.slice(0,3);
   const order = [top[1], top[0], top[2]].filter(Boolean);
   const heights = {0:120, 1:84, 2:60};
-  const colors = {0:"#f2b705", 1:"#9db8c9", 2:"#d08a4e"};
+  const colors = {0:"#ffb703", 1:"#00b8a9", 2:"#0057d9"};
   return `<div class="podium">` + order.map(p=>{
     const rank = list.indexOf(p);
     return `<div class="col"><div class="pname">${esc(p.name)}<br>${p.score} نقطة</div>
@@ -542,25 +627,28 @@ function renderRoom(st){
   const app = $("#app");
   const me = st.me;
   const active = st.players.filter(p=>p.active);
-  let html = headerHTML();
+  let html = headerHTML(st.phase==="lobby" ? `غرفة ${st.code} — بانتظار اللاعبين` : st.phase==="box" ? `صندوق الحظ +${st.box_value}` : `الجولة ${st.round_no} من ${st.total_rounds}`);
   const roundLine = st.round_no ? `<p class="muted">الجولة ${st.round_no} من ${st.total_rounds} • ${esc(CATEGORY_LABELS[st.category]||st.category)}</p>` : "";
 
   if(st.phase === "lobby"){
     const link = inviteLink(st.code);
-    html += `<div class="twoCol"><div class="card"><h2>غرفتك جاهزة 🎉</h2>
-      <p class="muted">رمز الغرفة</p><div class="codeBig">${esc(st.code)}</div>
+    html += `<div class="pop-in" style="padding-top:24px;text-align:center">
+      <img class="banner small" src="hero-kashta.webp" width="1280" height="720" decoding="async" alt="خيمة شعر بدوية وقدامها شبة نار بأجواء كشتة سعودية، حول النار أكواب كابتشينو حمراء وقطع مارشميلو وعلامات استفهام ملونة">
+      <p style="margin-top:24px;font-size:18px;font-weight:700;color:var(--dim)">رمز الغرفة — قولوه لأصدقاءكم</p>
+      <div class="codeTiles" aria-label="رمز الغرفة ${esc(st.code)}">${esc(st.code).split("").map(c=>`<span class="playing-card">${c}</span>`).join("")}</div>
+      <p class="muted" style="max-width:448px;margin:20px auto 0">كل لاعب يفتح نفس رابط اللعبة اللي فتحت منه، ويدخل الرمز واسمه — أو يمسح الكود ويدخل على طول.</p>
+      <div class="twoCol" style="text-align:right"><div class="card">
       <div id="qrBox"></div>
-      <p class="muted">خلّ الشلة يمسحون الكود أو يفتحون الرابط ويدخلون الرمز</p>
-      <button class="btn primary" id="shareWa" type="button">مشاركة واتساب 💬</button>
+      
+      <button class="btn primary" id="shareWa" type="button">شارك الدعوة واتساب 💬</button>
       <button class="btn soft" id="copyLink" type="button">نسخ رابط الدعوة 🔗</button></div>
-      <div class="card"><h2>اللاعبون (${active.length}/١٢)</h2>${playersListHTML(st,null)}
-      ${me.is_host ? `<label>الفئة</label>${chipsHTML("cat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), st.category)}
-        <label>الجولات</label>${chipsHTML("rounds", [{value:5,label:"٥ جولات + صندوق +٢"},{value:10,label:"١٠ جولات + صندوق +١"}], st.total_rounds)}
-        <button class="btn gold" id="startBtn" ${active.length<3?"disabled":""} type="button">ابدأ اللعب ▶️</button>
-        ${active.length<3?`<p class="muted">تحتاجون ٣ لاعبين على الأقل</p>`:""}`
-      : `<p class="bigCenter">بانتظار المضيف يبدأ اللعب… ☕</p>`}
+      <div class="card"><h2>اللي دخلوا (${active.length} من 12)</h2>${playersListHTML(st,null)}
+      ${me.is_host ? `<h3>نوع الأسئلة</h3>${chipsHTML("cat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), st.category)}
+        <h3>عدد الجولات</h3>${chipsHTML("rounds", [{value:5,label:"5 جولات 🎁 +2"},{value:10,label:"10 جولات 🎁 +1"}], st.total_rounds)}
+        <button class="btn gold" id="startBtn" ${active.length<3?"disabled":""} type="button">${active.length>=3?`ابدأوا اللعبة (${active.length} لاعبين)`:`بانتظار ${3-active.length} ${3-active.length===1?"لاعب":"لاعبين"} على الأقل`}</button>`
+      : `<p class="bigCenter">دخلت الغرفة — بانتظار صاحب الغرفة يبدأ اللعبة…</p>`}
       </div></div>`;
-    app.innerHTML = html;
+    app.innerHTML = html + footerHTML();
     if(window.QRCode){ try{ new QRCode($("#qrBox"), {text:link, width:180, height:180}); }catch(e){ $("#qrBox").innerHTML = `<p class="muted" dir="ltr">${esc(link)}</p>`; } }
     else $("#qrBox").innerHTML = `<p class="muted" dir="ltr">${esc(link)}</p>`;
     $("#shareWa").addEventListener("click", ()=>{
@@ -582,19 +670,20 @@ function renderRoom(st){
 
   if(st.phase === "answer"){
     const sent = !!st.my_answer;
-    html += roundLine + `<div class="qcard"><div class="qlabel">سؤالك (لا توريه أحد 🤫)</div>
+    html += roundLine + `<div class="qcard playing-card"><span aria-hidden class="q3d float-q" style="font-size:36px;color:var(--coral)">؟</span><div class="qlabel">هذا سؤالك أنت فقط</div>
       <div class="qtext">${esc(st.my_question||"")}</div></div>`;
     if(!me.active){
       html += `<div class="card"><p class="bigCenter">أنت خارج هذه المباراة، تفرّج على الشلة 👀</p>${playersListHTML(st,"answered")}</div>`;
     } else if(sent){
-      html += `<div class="card"><p class="bigCenter">وصلت إجابتك ✅<br>بانتظار الباقين…</p>${playersListHTML(st,"answered")}</div>`;
+      html += `<div class="card"><p class="bigCenter">جوابك وصل — بانتظار باقي اللاعبين…</p>${playersListHTML(st,"answered")}</div>`;
     } else {
-      html += `<div class="card"><label for="ans">إجابتك باختصار</label>
-        <textarea id="ans" maxlength="200" placeholder="اكتب إجابتك هنا…">${esc(Room.draftAnswer)}</textarea>
-        <button class="btn primary" id="sendAns" type="button">أرسل الإجابة ✉️</button>
+      html += `<div class="card"><label for="ans">جوابك</label>
+        <textarea id="ans" maxlength="200" placeholder="جاوب باختصار وبصراحة…">${esc(Room.draftAnswer)}</textarea>
+        <p class="muted">جواب قصير وواضح يكفي — الشاطح بينكم بيحاول يندمج، فلا تعطيه فرصة.</p>
+        <button class="btn primary" id="sendAns" type="button">ثبّت جوابي</button>
         ${playersListHTML(st,"answered")}</div>`;
     }
-    app.innerHTML = html;
+    app.innerHTML = html + footerHTML();
     wireHostButtons(app);
     const ta = $("#ans");
     if(ta){
@@ -612,15 +701,15 @@ function renderRoom(st){
   }
 
   if(st.phase === "discuss" || st.phase === "vote"){
-    html += roundLine + `<div class="qcard"><div class="qlabel">سؤال الشلة كان</div>
+    html += roundLine + `<div class="qcard playing-card"><div class="qlabel">سؤال الكل</div>
       <div class="qtext">${esc(st.normal_question||"")}</div></div>
-      <div class="card"><h2>الإجابات (بدون أسماء 👀)</h2>
-      <div class="answers">${st.answers.map(a=>`<div class="answerCard">${esc(a)}</div>`).join("") || `<p class="muted">ما فيه إجابات</p>`}</div></div>`;
+      <div class="card"><h2>الأجوبة وصلت!</h2><p class="muted">هذي أجوبة الكل بدون أسماء. اقرأوها بصوت عالٍ، ناقشوا واشكّوا ببعض:</p>
+      <div class="answers">${st.answers.map(a=>`<div class="answerCard playing-card">${esc(a)}</div>`).join("") || `<p class="muted">ما فيه إجابات</p>`}</div></div>`;
     if(st.phase === "discuss"){
-      html += `<div class="card"><p class="bigCenter">ناقشوا: مين إجابته شاطحة؟ 🗣️</p>
-        ${me.is_host ? `<button class="btn gold" id="toVote" type="button">ابدأ التصويت 🗳️</button>`
-                     : `<p class="muted">المضيف يبدأ التصويت بعد النقاش</p>`}</div>`;
-      app.innerHTML = html;
+      html += `<div class="card"><p class="bigCenter">أي جواب ما يركب على السؤال؟</p>
+        ${me.is_host ? `<button class="btn gold" id="toVote" type="button">حسمتوا رأيكم؟ ابدأوا التصويت السري</button>`
+                     : `<p class="muted">ناقشوا الأجوبة — صاحب الغرفة بيبدأ التصويت إذا حسمتوا رأيكم.</p>`}</div>`;
+      app.innerHTML = html + footerHTML();
       const tv = $("#toVote");
       if(tv) tv.addEventListener("click", ()=>roomAction("shateh_to_vote").catch(()=>{}));
       return;
@@ -628,15 +717,15 @@ function renderRoom(st){
     /* vote */
     const voted = !!st.my_vote;
     if(!me.active || voted){
-      html += `<div class="card"><p class="bigCenter">${voted?"وصل صوتك ✅":"أنت خارج المباراة 👀"}<br>بانتظار الباقين…</p>${playersListHTML(st,"voted")}</div>`;
-      app.innerHTML = html; wireHostButtons(app); return;
+      html += `<div class="card"><p class="bigCenter">${voted?"صوتك وصل — بانتظار باقي الأصوات…":"أنت خارج المباراة 👀"}</p>${playersListHTML(st,"voted")}</div>`;
+      app.innerHTML = html + footerHTML(); wireHostButtons(app); return;
     }
-    html += `<div class="card"><h2>مين الشاطح؟ 🕵️</h2>` +
+    html += `<div class="card"><h2>أي جواب ما يركب؟</h2><p class="muted">صوّت سرًا على الجواب اللي تشك إنه صاحب السؤال الشاطح.</p>` +
       active.filter(p=>p.id!==me.id).map(p=>
         `<button class="voteBtn ${Room.draftVote===p.id?"sel":""}" data-vote="${p.id}" type="button">${esc(p.name)}</button>`).join("") +
-      `<button class="btn primary" id="sendVote" ${Room.draftVote?"":"disabled"} type="button">أكّد صوتي 🗳️</button>
+      `<button class="btn primary" id="sendVote" ${Room.draftVote?"":"disabled"} type="button">${Room.draftVote?"ثبّت صوتي":"اختر جواب أول"}</button>
        ${playersListHTML(st,"voted")}</div>`;
-    app.innerHTML = html; wireHostButtons(app);
+    app.innerHTML = html + footerHTML(); wireHostButtons(app);
     app.querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click", ()=>{
       Room.draftVote = b.dataset.vote; Room.lastRenderKey=""; renderRoom(Room.state);
     }));
@@ -650,10 +739,10 @@ function renderRoom(st){
   if(st.phase === "restart"){
     html += roundLine + `<div class="card"><div class="huge">🏃</div>
       <p class="bigCenter">انسحب الشاطح من الجولة!<br>نعيد الجولة بسؤال جديد</p>
-      ${me.is_host ? `<button class="btn gold" id="restartBtn" type="button">ابدأ الجولة من جديد ▶️</button>`
+      ${me.is_host ? `<button class="btn gold" id="restartBtn" type="button">ابدأ الجولة من جديد</button>`
                    : `<p class="muted">بانتظار المضيف…</p>`}
       ${playersListHTML(st,null)}</div>`;
-    app.innerHTML = html;
+    app.innerHTML = html + footerHTML();
     const rb = $("#restartBtn");
     if(rb) rb.addEventListener("click", ()=>hostStartRound(st));
     return;
@@ -662,17 +751,18 @@ function renderRoom(st){
   if(st.phase === "reveal"){
     const res = st.round_result || {};
     const odd = st.players.find(p=>p.id===res.odd_id);
-    html += roundLine + `<div class="card"><div class="huge">${res.caught?"🎯":"😎"}</div>
-      <p class="bigCenter">الشاطح كان <b>${esc(odd?odd.name:"؟")}</b><br>
-      ${res.caught?"وانكشف! ما أخذ نقطة الهروب":"وفلت منكم وأخذ نقطة 😄"}</p>
-      <p class="muted">سؤال الشلة: ${esc(st.normal_question||"")}<br>سؤال الشاطح: ${esc(st.odd_question||"")}</p>
+    html += roundLine + `<div class="card" style="text-align:center"><div class="huge">${res.caught?"🎯":"😎"}</div>
+      <p class="bigCenter revealName" style="font-size:30px">${res.caught?"انكشف الشاطح!":"الشاطح فلت منكم!"}</p>
+      <p class="bigCenter">${esc(odd?odd.name:"؟")} <span style="color:var(--coral)">هو الشاطح</span><br>
+      <span class="muted">${res.caught?"شكّكم كان بمحله — الأجوبة فضحته.":"اندمج معكم للنهاية وما حد حسّ فيه."}</span></p>
+      <p class="muted">سؤال الكل: ${esc(st.normal_question||"")}<br><b style="color:#00897b">سؤال ${esc(odd?odd.name:"")} الشاطح:</b> ${esc(st.odd_question||"")}</p>
       <div class="answers">${st.answers.map(a=>
-        `<div class="answerCard ${a.is_odd?"odd":""}">${a.skipped?"(تخطّى)":esc(a.answer)}
-         <div class="who">${esc(a.name)}${a.is_odd?" • الشاطح ❓":""} • أصوات: ${(res.counts||{})[a.player_id]||0} • +${(res.gained||{})[a.player_id]||0}</div></div>`).join("")}</div>
-      <h2>الترتيب</h2>${standingsHTML(st.players.filter(p=>p.active||p.score>0).map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score))}
-      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${st.round_no>=st.total_rounds?"إلى صندوق الحظ 🎁":"الجولة التالية ▶️"}</button>`
+        `<div class="answerCard playing-card ${a.is_odd?"odd":""}">${a.skipped?"(تخطّى)":esc(a.answer)}
+         <div class="who">${esc(a.name)}${a.is_odd?" • صاحب السؤال الشاطح":""} • أخذ ${(res.counts||{})[a.player_id]||0} ${((res.counts||{})[a.player_id]||0)===1?"صوت":"أصوات"} • ${((res.gained||{})[a.player_id]||0)>0?`+${(res.gained||{})[a.player_id]} نقطة`:"بدون نقاط"}</div></div>`).join("")}</div>
+      <h2>ترتيب النقاط</h2>${standingsHTML(st.players.filter(p=>p.active||p.score>0).map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score))}
+      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${st.round_no>=st.total_rounds?"خلصت الجولات — يلا صناديق الحظ":`يلا الجولة ${st.round_no+1}`}</button>`
                    : `<p class="muted">بانتظار المضيف…</p>`}</div>`;
-    app.innerHTML = html;
+    app.innerHTML = html + footerHTML();
     const nb = $("#nextBtn");
     if(nb) nb.addEventListener("click", ()=>hostStartRound(st));
     return;
@@ -681,20 +771,21 @@ function renderRoom(st){
   if(st.phase === "box"){
     const opened = st.box_my_result !== null && st.box_my_result !== undefined;
     html += `<div class="card"><div class="huge">🎁</div>
-      <p class="bigCenter">صندوق الحظ!<br>واحد منكم بياخذ <b>+${st.box_value}</b> والباقون صفر</p>`;
+      <p class="bigCenter">صندوق الحظ <span style="color:#b45309">+${st.box_value}</span><br>هذا صندوقك أنت. افتحه وبتطلع لك نتيجتك على طول: +${st.box_value} أو 0.</p>`;
     if(!me.active){
       html += `<p class="muted">أنت خارج المباراة، تفرّج 👀</p>`;
     } else if(opened){
-      html += `<div class="huge">${st.box_my_result>0?"🎉":"🫥"}</div>
-        <p class="bigCenter">${st.box_my_result>0?`مبروك! أخذت +${st.box_my_result}`:"صفر… حظ أوفر 😄"}</p>
-        <p class="muted">بانتظار الباقين يفتحون صناديقهم</p>`;
+      html += `<div class="huge revealName">${st.box_my_result>0?`+${st.box_my_result}`:"0"}</div>
+        <p class="bigCenter">${st.box_my_result>0?"نقطة إضافية لك!":"صندوقك طلع فاضي"}</p>
+        <p class="muted">${st.box_my_result>0?"الصندوق اختارك أنت — النقطة الإضافية لك!":"ما فيه نقطة هالمرة… النقطة عند واحد من أصحابك."}<br>بانتظار باقي الصناديق تنفتح</p>`;
     } else {
-      html += `<button class="btn gold" id="openBox" type="button">افتح صندوقك 🎁</button>`;
+      html += `<div style="text-align:center"><span class="box-wiggle" style="font-size:84px" aria-hidden>🎁</span></div>
+      <button class="btn gold" id="openBox" type="button">اضغط الصندوق وشف حظك</button>`;
     }
     html += playersListHTML(st,"box_opened");
-    if(me.is_host) html += `<button class="btn soft" id="closeBox" type="button">إغلاق الصناديق وإعلان النتيجة</button>`;
+    if(me.is_host) html += `<button class="btn soft" id="closeBox" type="button">واحد تأخر؟ إنهاء الصناديق واعتماد النتيجة</button>`;
     html += `</div>`;
-    app.innerHTML = html;
+    app.innerHTML = html + footerHTML();
     const ob = $("#openBox");
     if(ob) ob.addEventListener("click", ()=>roomAction("shateh_open_box").catch(()=>{}));
     const cb = $("#closeBox");
@@ -706,14 +797,15 @@ function renderRoom(st){
     const list = st.players.filter(p=>p.active||p.score>0)
       .map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score);
     const winner = st.players.find(p=>p.id===st.box_winner_id);
-    html += `<div class="card"><div class="huge">🏆</div>
-      <p class="bigCenter">${st.phase==="ended"?"انتهت المباراة لأن العدد قلّ عن ٣":"النتيجة النهائية"}</p>
-      ${st.phase==="final"&&winner?`<p class="muted">صندوق الحظ راح لـ ${esc(winner.name)} (+${st.box_value}) 🎁</p>`:""}
+    html += `<div class="card" style="text-align:center"><div class="huge">🏆</div>
+      <p class="bigCenter revealName" style="font-size:30px">${st.phase==="ended"?"انتهت المباراة لأن العدد قلّ عن ٣":(list.length>1&&list[0].score===list[1].score?"تعادل على الصدارة!":"بطل السؤال الشاطح")}</p>
+      ${st.phase==="final"&&list.length?`<p class="bigCenter">${esc(list.filter(x=>x.score===list[0].score).map(x=>x.name).join(" و"))} بـ${list[0].score} ${list[0].score===1?"نقطة":"نقاط"} من ${st.total_rounds} جولات وصندوق الحظ</p>`:""}
+      ${st.phase==="final"&&winner?`<p class="muted">صندوق الحظ راح لـ${esc(winner.name)} — أخذ النقطة الإضافية (+${st.box_value}) 🎁</p>`:""}
       ${podiumHTML(list)}${standingsHTML(list)}
-      ${me.is_host ? `<button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس الشلة 🔁</button>`
-                   : `<p class="muted">المضيف يقدر يبدأ مباراة جديدة بنفس اللاعبين</p>`}
+      ${me.is_host ? `<button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس اللاعبين</button>`
+                   : `<p class="muted">بانتظار صاحب الغرفة يقرر: مباراة جديدة أو نهاية الليلة.</p>`}
       </div>`;
-    app.innerHTML = html;
+    app.innerHTML = html + footerHTML();
     const rm = $("#rematchBtn");
     if(rm) rm.addEventListener("click", ()=>roomAction("shateh_rematch").catch(()=>{}));
     return;
@@ -747,15 +839,17 @@ function localNextRound(){
 }
 function renderLocal(){
   const g = Local.game, app = $("#app");
-  let html = headerHTML();
+  let html = headerHTML(g.phase==="box"||Local.step==="final" ? `صندوق الحظ +${boxValueFor(g.totalRounds)}` : `الجولة ${g.round} من ${g.totalRounds}`);
   const roundLine = g.round ? `<p class="muted">الجولة ${g.round} من ${g.totalRounds} • ${esc(CATEGORY_LABELS[g.category])}</p>` : "";
 
   if(Local.step === "pass" || Local.step === "votePass" || Local.step === "boxPass"){
     const name = g.names[Local.idx];
-    html += roundLine + `<div class="card"><div class="huge">📱</div>
-      <p class="bigCenter">مرّر الجهاز إلى<br><b style="font-size:30px">${esc(name)}</b></p>
-      <button class="btn primary" id="imHere" type="button">أنا ${esc(name)}، جاهز ✋</button></div>`;
-    app.innerHTML = html;
+    html += roundLine + `<div class="card" style="text-align:center;padding:40px 20px"><span aria-hidden class="twinkle" style="color:var(--gold)">✦</span>
+      <p class="muted" style="font-size:17px;font-weight:700">📱 مرروا الجوال إلى</p>
+      <p class="revealName" style="font-family:var(--font-display);font-size:48px;font-weight:800;margin:16px 0 0">${esc(name)}</p>
+      <p class="muted">🙈 والباقين يبعدون عيونهم شوي — اللي بيطلع الحين سرّي.</p>
+      <button class="btn primary" id="imHere" type="button">أنا ${esc(name)}، ${Local.step==="pass"?"ورّني سؤالي":Local.step==="votePass"?"خلني أصوّت":"ورّني صندوقي"}</button></div>`;
+    app.innerHTML = html + footerHTML();
     $("#imHere").addEventListener("click", ()=>{
       Local.step = Local.step==="pass" ? "answer" : Local.step==="votePass" ? "vote" : "box";
       Local.draftVote = null; Local.boxResult = null;
@@ -765,12 +859,13 @@ function renderLocal(){
   }
   if(Local.step === "answer"){
     const i = Local.idx;
-    html += roundLine + `<div class="qcard"><div class="qlabel">سؤالك يا ${esc(g.names[i])} (لا توريه أحد 🤫)</div>
+    html += roundLine + `<div class="qcard playing-card"><span aria-hidden class="q3d float-q" style="font-size:36px;color:var(--coral)">؟</span><div class="qlabel">${esc(g.names[i])}، هذا سؤالك أنت فقط</div>
       <div class="qtext">${esc(g.questionFor(i))}</div></div>
-      <div class="card"><label for="ans">إجابتك باختصار</label>
-      <textarea id="ans" maxlength="200" placeholder="اكتب إجابتك هنا…"></textarea>
-      <button class="btn primary" id="sendAns" type="button">تم، مرّر للي بعدي ✉️</button></div>`;
-    app.innerHTML = html;
+      <div class="card"><label for="ans">جوابك</label>
+      <textarea id="ans" maxlength="200" placeholder="جاوب باختصار وبصراحة…"></textarea>
+      <p class="muted">جواب قصير وواضح يكفي — الشاطح بينكم بيحاول يندمج، فلا تعطيه فرصة.</p>
+      <button class="btn primary" id="sendAns" type="button">ثبّت جوابي ومرّر الجوال</button></div>`;
+    app.innerHTML = html + footerHTML();
     $("#sendAns").addEventListener("click", ()=>{
       const v = $("#ans").value.trim();
       if(!v){ toast("اكتب إجابتك أولًا"); return; }
@@ -782,13 +877,13 @@ function renderLocal(){
     return;
   }
   if(Local.step === "discuss"){
-    html += roundLine + `<div class="qcard"><div class="qlabel">سؤال الشلة كان</div>
+    html += roundLine + `<div class="qcard playing-card"><div class="qlabel">سؤال الكل</div>
       <div class="qtext">${esc(g.pair.normal)}</div></div>
-      <div class="card"><h2>الإجابات (بدون أسماء 👀)</h2>
-      <div class="answers">${Local.shuffled.map(a=>`<div class="answerCard">${esc(a.text)}</div>`).join("")}</div>
-      <p class="bigCenter">ناقشوا: مين إجابته شاطحة؟ 🗣️</p>
-      <button class="btn gold" id="toVote" type="button">ابدأ التصويت 🗳️</button></div>`;
-    app.innerHTML = html;
+      <div class="card"><h2>الأجوبة وصلت!</h2><p class="muted">هذي أجوبة الكل بدون أسماء. اقرأوها بصوت عالٍ، ناقشوا واشكّوا ببعض:</p>
+      <div class="answers">${Local.shuffled.map(a=>`<div class="answerCard playing-card">${esc(a.text)}</div>`).join("")}</div>
+      <p class="bigCenter">أي جواب ما يركب على السؤال؟</p>
+      <button class="btn gold" id="toVote" type="button">حسمتوا رأيكم؟ ابدأوا التصويت السري</button></div>`;
+    app.innerHTML = html + footerHTML();
     $("#toVote").addEventListener("click", ()=>{
       g.toVote(); Local.idx=0; Local.step="votePass"; renderLocal();
     });
@@ -796,12 +891,12 @@ function renderLocal(){
   }
   if(Local.step === "vote"){
     const i = Local.idx;
-    html += roundLine + `<div class="card"><h2>${esc(g.names[i])}، مين الشاطح؟ 🕵️</h2>
-      <div class="answers" style="grid-template-columns:1fr">${Local.shuffled.map(a=>`<div class="answerCard">${esc(a.text)}</div>`).join("")}</div>` +
+    html += roundLine + `<div class="card"><h2>${esc(g.names[i])}، أي جواب ما يركب؟</h2><p class="muted">صوّت سرًا على الجواب اللي تشك إنه صاحب السؤال الشاطح.</p>
+      <div class="answers" style="grid-template-columns:1fr">${Local.shuffled.map(a=>`<div class="answerCard playing-card">${esc(a.text)}</div>`).join("")}</div>` +
       g.names.map((n,j)=> j===i ? "" :
         `<button class="voteBtn ${Local.draftVote===j?"sel":""}" data-vote="${j}" type="button">${esc(n)}</button>`).join("") +
-      `<button class="btn primary" id="sendVote" ${Local.draftVote===null?"disabled":""} type="button">أكّد صوتي 🗳️</button></div>`;
-    app.innerHTML = html;
+      `<button class="btn primary" id="sendVote" ${Local.draftVote===null?"disabled":""} type="button">${Local.draftVote===null?"اختر جواب أول":"ثبّت صوتي ومرّر الجوال"}</button></div>`;
+    app.innerHTML = html + footerHTML();
     app.querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click", ()=>{
       Local.draftVote = Number(b.dataset.vote); renderLocal();
     }));
@@ -816,16 +911,17 @@ function renderLocal(){
   }
   if(Local.step === "reveal"){
     const res = g.result;
-    html += roundLine + `<div class="card"><div class="huge">${res.caught?"🎯":"😎"}</div>
-      <p class="bigCenter">الشاطح كان <b>${esc(g.names[g.oddIdx])}</b><br>
-      ${res.caught?"وانكشف! ما أخذ نقطة الهروب":"وفلت منكم وأخذ نقطة 😄"}</p>
-      <p class="muted">سؤال الشلة: ${esc(g.pair.normal)}<br>سؤال الشاطح: ${esc(g.pair.odd)}</p>
+    html += roundLine + `<div class="card" style="text-align:center"><div class="huge">${res.caught?"🎯":"😎"}</div>
+      <p class="bigCenter revealName" style="font-size:30px">${res.caught?"انكشف الشاطح!":"الشاطح فلت منكم!"}</p>
+      <p class="bigCenter">${esc(g.names[g.oddIdx])} <span style="color:var(--coral)">هو الشاطح</span><br>
+      <span class="muted">${res.caught?"شكّكم كان بمحله — الأجوبة فضحته.":"اندمج معكم للنهاية وما حد حسّ فيه."}</span></p>
+      <p class="muted">سؤال الكل: ${esc(g.pair.normal)}<br><b style="color:#00897b">سؤال ${esc(g.names[g.oddIdx])} الشاطح:</b> ${esc(g.pair.odd)}</p>
       <div class="answers">${g.answers.map((a,i)=>
-        `<div class="answerCard ${i===g.oddIdx?"odd":""}">${esc(a)}
-         <div class="who">${esc(g.names[i])}${i===g.oddIdx?" • الشاطح ❓":""} • أصوات: ${res.counts[i]} • +${res.gained[i]}</div></div>`).join("")}</div>
-      <h2>الترتيب</h2>${standingsHTML(g.standings())}
-      <button class="btn gold" id="nextBtn" type="button">${g.round>=g.totalRounds?"إلى صندوق الحظ 🎁":"الجولة التالية ▶️"}</button></div>`;
-    app.innerHTML = html;
+        `<div class="answerCard playing-card ${i===g.oddIdx?"odd":""}">${esc(a)}
+         <div class="who">${esc(g.names[i])}${i===g.oddIdx?" • صاحب السؤال الشاطح":""} • أخذ ${res.counts[i]} ${res.counts[i]===1?"صوت":"أصوات"} • ${res.gained[i]>0?`+${res.gained[i]} نقطة`:"بدون نقاط"}</div></div>`).join("")}</div>
+      <h2>ترتيب النقاط</h2>${standingsHTML(g.standings())}
+      <button class="btn gold" id="nextBtn" type="button">${g.round>=g.totalRounds?"خلصت الجولات — يلا صناديق الحظ":`يلا الجولة ${g.round+1}`}</button></div>`;
+    app.innerHTML = html + footerHTML();
     $("#nextBtn").addEventListener("click", localNextRound);
     return;
   }
@@ -833,19 +929,21 @@ function renderLocal(){
     const i = Local.idx;
     if(Local.boxResult === null){
       html += `<div class="card"><div class="huge">🎁</div>
-        <p class="bigCenter">${esc(g.names[i])}، صندوق الحظ!<br>واحد منكم بياخذ <b>+${boxValueFor(g.totalRounds)}</b> والباقون صفر</p>
-        <button class="btn gold" id="openBox" type="button">افتح صندوقك 🎁</button></div>`;
-      app.innerHTML = html;
+        <p class="bigCenter">صندوق الحظ <span style="color:#b45309">+${boxValueFor(g.totalRounds)}</span><br>${esc(g.names[i])}، هذا صندوقك أنت. افتحه وبتطلع لك نتيجتك على طول: +${boxValueFor(g.totalRounds)} أو 0.</p>
+        <div style="text-align:center"><span class="box-wiggle" style="font-size:84px" aria-hidden>🎁</span></div>
+        <button class="btn gold" id="openBox" type="button">اضغط الصندوق وشف حظك</button></div>`;
+      app.innerHTML = html + footerHTML();
       $("#openBox").addEventListener("click", ()=>{
         Local.boxResult = g.openBox(i);
         renderLocal();
       });
       return;
     }
-    html += `<div class="card"><div class="huge">${Local.boxResult>0?"🎉":"🫥"}</div>
-      <p class="bigCenter">${Local.boxResult>0?`مبروك يا ${esc(g.names[i])}! أخذت +${Local.boxResult}`:`صفر يا ${esc(g.names[i])}… حظ أوفر 😄`}</p>
-      <button class="btn primary" id="boxNext" type="button">${g.phase==="final"?"إعلان النتيجة 🏆":"مرّر للي بعدي 📱"}</button></div>`;
-    app.innerHTML = html;
+    html += `<div class="card"><div class="huge revealName">${Local.boxResult>0?`+${Local.boxResult}`:"0"}</div>
+      <p class="bigCenter">${Local.boxResult>0?`نقطة إضافية لك يا ${esc(g.names[i])}!`:`صندوقك يا ${esc(g.names[i])} طلع فاضي`}</p>
+      <p class="muted">${Local.boxResult>0?"الصندوق اختارك أنت — النقطة الإضافية لك!":"ما فيه نقطة هالمرة… النقطة عند واحد من أصحابك."}</p>
+      <button class="btn primary" id="boxNext" type="button">${g.phase==="final"?"شوفوا النتيجة النهائية":"مرّر الجوال للي بعده"}</button></div>`;
+    app.innerHTML = html + footerHTML();
     $("#boxNext").addEventListener("click", ()=>{
       if(g.phase === "final"){ Local.step="final"; }
       else { Local.idx++; Local.step="boxPass"; }
@@ -855,12 +953,13 @@ function renderLocal(){
   }
   if(Local.step === "final"){
     const list = g.standings();
-    html += `<div class="card"><div class="huge">🏆</div>
-      <p class="bigCenter">النتيجة النهائية</p>
-      <p class="muted">صندوق الحظ راح لـ ${esc(g.names[g.boxWinner])} (+${boxValueFor(g.totalRounds)}) 🎁</p>
+    html += `<div class="card" style="text-align:center"><div class="huge">🏆</div>
+      <p class="bigCenter revealName" style="font-size:30px">${list.length>1&&list[0].score===list[1].score?"تعادل على الصدارة!":"بطل السؤال الشاطح"}</p>
+      <p class="bigCenter">${esc(list.filter(x=>x.score===list[0].score).map(x=>x.name).join(" و"))} بـ${list[0].score} ${list[0].score===1?"نقطة":"نقاط"} من ${g.totalRounds} جولات وصندوق الحظ</p>
+      <p class="muted">صندوق الحظ راح لـ${esc(g.names[g.boxWinner])} — أخذ النقطة الإضافية (+${boxValueFor(g.totalRounds)}) 🎁</p>
       ${podiumHTML(list)}${standingsHTML(list)}
-      <button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس الشلة 🔁</button></div>`;
-    app.innerHTML = html;
+      <button class="btn gold" id="rematchBtn" type="button">مباراة جديدة بنفس اللاعبين</button></div>`;
+    app.innerHTML = html + footerHTML();
     $("#rematchBtn").addEventListener("click", ()=>{
       g.rematch(); localNextRound();
     });
@@ -874,55 +973,78 @@ function renderHome(prefillCode){
   App.mode = "home";
   $("#exitBtn").style.display = "none";
   const savedName = (()=>{ try{ return localStorage.getItem("shateh_name")||""; }catch(e){ return ""; } })();
-  $("#app").innerHTML = headerHTML() + `
-  <div class="card">
-    <label for="myName">اسمك</label>
-    <input id="myName" maxlength="20" placeholder="اكتب اسمك" value="${esc(savedName)}">
-    <div class="row">
-      <button class="btn primary" id="createBtn" type="button">إنشاء غرفة 🏕️</button>
-    </div>
-    <label>الفئة</label>
+  $("#app").innerHTML = headerHTML() + `<div class="pop-in">` + heroHTML() + stepsHTML() +
+  sectionTitleHTML("كيف تبغون تلعبون؟", "اختاروا الطريقة، وبعدها على طول تبدأون") + `
+  <div class="modeGrid" role="group" aria-label="طريقة اللعب">
+    <button type="button" class="modeBtn on" id="modeRoom" aria-pressed="true">
+      <span class="ic">📱</span><b>كل واحد من جواله</b>
+      <span class="t">غرفة برمز، والسؤال يوصل كل لاعب سرًا</span>
+    </button>
+    <button type="button" class="modeBtn" id="modePass" aria-pressed="false">
+      <span class="ic">👥</span><b>جوال واحد بيننا</b>
+      <span class="t">مرروا الجوال، وكل واحد يشوف سؤاله بدوره</span>
+    </button>
+  </div>
+  <div class="card panel" id="setupCard" style="margin-top:16px;border-radius:24px;padding:16px">
+    <h3>عدد الجولات</h3>
+    ${chipsHTML("homeRounds", [{value:5,label:"5 جولات 🎁 +2"},{value:10,label:"10 جولات 🎁 +1"}], App.homeRounds)}
+    <p class="pointsNote" style="margin-top:0"><span aria-hidden>🎁</span><span>بعد الجولة الأخيرة كل واحد يفتح صندوقه — واحد بس يطلع له نقطة إضافية (+2 في 5 جولات، +1 في 10)، والباقي صفر.</span></p>
+    <h3 style="margin-top:24px">نوع الأسئلة</h3>
     ${chipsHTML("homeCat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), App.homeCat)}
-    <label>الجولات</label>
-    ${chipsHTML("homeRounds", [{value:5,label:"٥ جولات + صندوق +٢"},{value:10,label:"١٠ جولات + صندوق +١"}], App.homeRounds)}
-    <hr style="border:0;border-top:2px solid var(--line);margin:16px 0">
-    <label for="joinCode">عندك رمز غرفة؟</label>
-    <div class="row">
-      <input id="joinCode" maxlength="4" placeholder="XXXX" value="${esc(prefillCode||"")}" style="text-transform:uppercase;letter-spacing:4px;direction:ltr">
-      <button class="btn gold" id="joinBtn" type="button" style="flex:0 0 42%">دخول 🚪</button>
+    <div id="roomForm">
+      <h3 style="margin-top:28px">🔑 افتح غرفة جديدة</h3>
+      <div class="row" style="margin-top:10px">
+        <input id="myName" maxlength="20" aria-label="اسمك" placeholder="اسمك" value="${esc(savedName)}">
+        <button class="btn primary" id="createBtn" type="button" style="flex:0 0 auto;width:auto;margin:6px 0 12px">افتح الغرفة</button>
+      </div>
+      <p class="muted" style="text-align:right">بيطلع لك رمز من ٤ حروف ورابط دعوة — ارسله لأصدقاءك، وخليهم يدخلون الرمز من جوالاتهم.</p>
+      <div class="divider" aria-hidden><i></i><span class="q3d" style="font-size:20px;color:var(--teal)">؟</span><i></i></div>
+      <h3>👤 أو ادخل غرفة موجودة</h3>
+      <div class="row" style="margin-top:10px">
+        <input id="joinCode" maxlength="4" aria-label="رمز الغرفة" placeholder="الرمز" value="${esc(prefillCode||"")}" style="flex:0 0 96px;text-align:center;font-weight:900;letter-spacing:.2em;color:var(--blue);text-transform:uppercase;direction:ltr">
+        <input id="joinName" maxlength="20" aria-label="اسمك في الغرفة" placeholder="اسمك" value="${esc(savedName)}">
+        <button class="btn soft" id="joinBtn" type="button" style="flex:0 0 auto;width:auto;margin:6px 0 12px">ادخل</button>
+      </div>
+      <p class="muted" style="text-align:right">عندك محاولة دخول سابقة — اضغط «ادخل» بنفس الرمز والاسم، وما بتتكرر بالغرفة.</p>
     </div>
-    <p class="muted">كل لاعب بجواله، من ٣ إلى ١٢ لاعبًا</p>
+    <div id="passForm" style="display:none">
+      <h3 style="margin-top:28px">👥 مين بيلعب؟</h3>
+      <div id="localNames" style="margin-top:12px"></div>
+      <button class="addPlayer" id="addName" type="button">＋ أضف لاعب</button>
+      <div style="margin-top:24px">
+        <button class="btn primary" id="localStart" type="button">ابدأوا اللعبة</button>
+      </div>
+    </div>
   </div>
-  <div class="card">
-    <h2>جوال واحد بالتمرير 📱</h2>
-    <p class="muted">بدون نت ولا غرف: مرّروا الجهاز بينكم</p>
-    <div id="localNames"></div>
-    <button class="btn soft" id="addName" type="button">+ إضافة لاعب</button>
-    <label>الفئة</label>
-    ${chipsHTML("localCat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), App.localCat)}
-    <label>الجولات</label>
-    ${chipsHTML("localRounds", [{value:5,label:"٥ جولات + صندوق +٢"},{value:10,label:"١٠ جولات + صندوق +١"}], App.localRounds)}
-    <button class="btn primary" id="localStart" type="button">ابدأ اللعب ▶️</button>
-  </div>
-  <details class="how">
-    <summary>كيف نلعب؟ ❓</summary>
-    <ol>
-      <li>كل جولة، واحد من الشلة «الشاطح» يوصله سؤال مختلف قليلًا سرًا، والباقون نفس السؤال.</li>
-      <li>الكل يجاوب باختصار، ثم تظهر الإجابات بدون أسماء.</li>
-      <li>ناقشوا وصوّتوا سرًا: مين الشاطح؟</li>
-      <li>من صوّت صح يأخذ نقطة، والشاطح يفلت ويأخذ نقطة إذا ما كان أعلى الأصوات لحاله.</li>
-      <li>بعد آخر جولة: صندوق حظ، واحد فقط يأخذ النقاط (+٢ في ٥ جولات، +١ في ١٠).</li>
-    </ol>
-  </details>`;
+  </div>` + footerHTML();
   const app = $("#app");
-  wireChips(app, "homeCat", v=>{ App.homeCat=v; });
-  wireChips(app, "homeRounds", v=>{ App.homeRounds=Number(v); });
-  wireChips(app, "localCat", v=>{ App.localCat=v; });
-  wireChips(app, "localRounds", v=>{ App.localRounds=Number(v); });
+  wireChips(app, "homeCat", v=>{ App.homeCat=v; App.localCat=v; });
+  wireChips(app, "homeRounds", v=>{ App.homeRounds=Number(v); App.localRounds=Number(v); });
+  function setMode(mode){
+    const room = mode === "room";
+    $("#roomForm").style.display = room ? "" : "none";
+    $("#passForm").style.display = room ? "none" : "";
+    $("#modeRoom").classList.toggle("on", room);
+    $("#modePass").classList.toggle("on", !room);
+    $("#modeRoom").setAttribute("aria-pressed", room);
+    $("#modePass").setAttribute("aria-pressed", !room);
+  }
+  $("#modeRoom").addEventListener("click", ()=>setMode("room"));
+  $("#modePass").addEventListener("click", ()=>setMode("pass"));
+  function goToRoomForm(target){
+    setMode("room");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("#setupCard").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+    const input = target === "create" ? $("#myName") : $("#joinCode");
+    setTimeout(()=>input.focus({preventScroll:true}), reduce ? 60 : 450);
+  }
+  $("#quickCreate").addEventListener("click", ()=>goToRoomForm("create"));
+  $("#quickJoin").addEventListener("click", ()=>goToRoomForm("join"));
+  if(prefillCode) setTimeout(()=>goToRoomForm("join"), 60);
 
   function renderNameRows(){
     $("#localNames").innerHTML = App.localNames.map((n,i)=>
-      `<div class="nameRow"><input data-name="${i}" maxlength="20" placeholder="اسم اللاعب ${i+1}" value="${esc(n)}">
+      `<div class="nameRow"><input data-name="${i}" maxlength="20" placeholder="اسم اللاعب ${i + 1}" value="${esc(n)}">
        ${App.localNames.length>3?`<button class="del" data-del="${i}" type="button" aria-label="حذف">✕</button>`:""}</div>`).join("");
     app.querySelectorAll("[data-name]").forEach(inp=>inp.addEventListener("input", ()=>{
       App.localNames[Number(inp.dataset.name)] = inp.value;
@@ -938,7 +1060,7 @@ function renderHome(prefillCode){
   });
   function myName(){
     const n = $("#myName").value.trim();
-    if(!n){ toast("اكتب اسمك أولًا"); return null; }
+    if(!n){ toast("اكتب اسمك أول عشان تفتح الغرفة"); return null; }
     try{ localStorage.setItem("shateh_name", n); }catch(e){}
     return n;
   }
@@ -949,7 +1071,9 @@ function renderHome(prefillCode){
     catch(err){ toast(err.message); e.target.disabled=false; }
   });
   $("#joinBtn").addEventListener("click", async (e)=>{
-    const n = myName(); if(!n) return;
+    const n = $("#joinName").value.trim();
+    if(!n){ toast("اكتب رمز الغرفة واسمك عشان تدخل"); return; }
+    try{ localStorage.setItem("shateh_name", n); }catch(err){}
     e.target.disabled = true;
     try{ await roomJoin($("#joinCode").value, n); }
     catch(err){ toast(err.message); e.target.disabled=false; }
@@ -966,7 +1090,7 @@ function renderHome(prefillCode){
 let exitConfirmCb = null;
 function askExit(cb){
   $("#modalText").textContent = App.mode==="room"
-    ? "تطلع من الغرفة؟ اللعبة تكمل بدونك"
+    ? "تنسحب من المباراة وترجع للرئيسية؟ اللعبة تكمّل بالباقين، وتقدر تدخل غرفة ثانية بالرمز."
     : "تنهي اللعبة وترجع للبداية؟";
   $("#modalBack").style.display = "flex";
   exitConfirmCb = cb;
@@ -995,7 +1119,7 @@ $("#exitBtn").addEventListener("click", ()=>{
 if(typeof document !== "undefined" && document.getElementById("app")){
   const m = location.hash.match(/room=([A-Za-z0-9]{4})/);
   renderHome(m ? m[1].toUpperCase() : "");
-  if(m) toast("اكتب اسمك واضغط دخول 🚪");
+  if(m) toast("اكتب اسمك واضغط «ادخل»");
 }
 if(typeof module !== "undefined" && module.exports){
   module.exports = {BANK, CATEGORIES, boxValueFor, pickPair, computeReveal, LocalGame};
