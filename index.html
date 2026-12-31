@@ -30,6 +30,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 .topbar .sub b{display:block;font-family:var(--font-display);font-size:18px;color:var(--text);line-height:1.2}
 .topbar .homeLink{margin-inline-start:auto;flex:none;text-decoration:none;background:#fff;border:2px solid var(--teal,#00b8a9);color:var(--blue);font-weight:800;font-size:14px;border-radius:999px;padding:7px 14px;box-shadow:0 3px 10px rgba(10,74,140,.12);white-space:nowrap}
 .topbar .homeLink:active{transform:translateY(1px)}
+.topbar .soundBtn{margin-inline-start:auto;flex:none;background:#fff;border:2px solid var(--gold);color:var(--blue);font-weight:800;font-size:14px;border-radius:999px;padding:7px 12px;box-shadow:0 3px 10px rgba(10,74,140,.12);white-space:nowrap;cursor:pointer;font-family:inherit;min-height:40px}
+.topbar .soundBtn+.homeLink{margin-inline-start:0}
+@media(max-width:560px){.topbar .sub{display:none}.topbar .soundBtn{font-size:13px;padding:7px 10px}.topbar .homeLink{font-size:13px;padding:7px 10px}}
 /* hero */
 .hero{position:relative;text-align:center;padding-top:16px}
 .hero .floatL{position:absolute;inset-inline-start:0;top:56px;font-size:36px;color:var(--gold)}
@@ -41,7 +44,7 @@ h1.gameTitle .b{color:var(--blue)} h1.gameTitle .t{color:#00a896}
 .underline{display:block;margin:-2px auto 0;width:144px}
 .heroDesc{margin:8px auto 0;max-width:448px;padding:0 28px;font-size:16px;font-weight:700;line-height:28px;color:var(--navy)}
 .bannerWrap{position:relative;margin-top:16px}
-.banner{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:28px;border:4px solid #fff;background:#a8dcff;box-shadow:0 20px 40px rgba(10,74,140,.22)}
+.banner{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:28px;border:4px solid #fff;background:#a8dcff;box-shadow:0 20px 40px rgba(10,74,140,.22)}
 .banner.small{aspect-ratio:21/9;object-position:50% 38%;box-shadow:0 16px 32px rgba(10,74,140,.2)}
 .infoChips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;position:relative;z-index:1}
 .infoChips span{display:flex;min-height:36px;align-items:center;justify-content:center;gap:4px;white-space:nowrap;border-radius:999px;background:#fff;padding:6px 4px;font-size:11px;font-weight:900;line-height:1;color:var(--navy);box-shadow:0 8px 20px rgba(10,74,140,.16)}
@@ -159,6 +162,11 @@ details.how ol{font-size:17px;line-height:1.9;margin:4px 0 12px;padding-inline-s
 @keyframes box-wiggle{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-7px)}}
 .box-wiggle{animation:box-wiggle 1.7s ease-in-out infinite;display:inline-block}
 @media (prefers-reduced-motion:reduce){.pop-in,.card-flip,.float-q,.pulse-dot,.twinkle,.box-wiggle,.card,.qcard{animation:none}}
+@media (max-width:639px){
+ .banner{height:min(52vw,220px);aspect-ratio:auto;object-fit:cover;object-position:50% 42%}
+ .banner.small{height:min(40vw,170px);object-position:50% 42%}
+ .bannerWrap{margin-top:12px}
+}
 @media (min-width:640px){
  h1.gameTitle{font-size:72px}.underline{width:176px}.heroDesc{font-size:18px;line-height:32px;padding:0}
  .infoChips{gap:8px}.infoChips span{font-size:14px;padding:6px 12px;gap:6px}
@@ -454,11 +462,125 @@ function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.style.display = "block";
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.style.display="none"; }, 3400);
 }
+
+/* الصوت — محرك WebAudio مولّد بالكامل، بدون ملفات خارجية (نفس محرك بينا غريب) */
+let soundOn = true;
+let audioCtx = null, audioUnlocked = false, noiseBuf = null;
+function unlockAudio(){
+  if(audioUnlocked) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    audioUnlocked = true;
+  }catch(e){}
+}
+if(typeof document !== "undefined"){
+  document.addEventListener("pointerdown", unlockAudio, {passive:true});
+  document.addEventListener("keydown", unlockAudio);
+}
+function audioReady(){
+  if(!soundOn || !audioUnlocked) return false;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return true;
+  }catch(e){ return false; }
+}
+function tone(freq,dur,type,delay,vol,slideTo){
+  if(!audioReady()) return;
+  try{
+    const t0 = audioCtx.currentTime + (delay||0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq,t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t0+(dur||.15));
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||.14,t0+.015);
+    g.gain.exponentialRampToValueAtTime(.001,t0+(dur||.15));
+    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0+(dur||.15)+.05);
+  }catch(e){}
+}
+function noiseHit(dur,filterFreq,delay,vol,filterType,slideTo){
+  if(!audioReady()) return;
+  try{
+    if(!noiseBuf){
+      noiseBuf = audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
+    const t0 = audioCtx.currentTime + (delay||0);
+    const src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = audioCtx.createBiquadFilter(); f.type = filterType || "bandpass"; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(filterFreq||1200,t0);
+    if(slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(60,slideTo),t0+dur);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||.12,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t0); src.stop(t0+dur+.05);
+  }catch(e){}
+}
+function beep(freq,dur,type){ tone(freq,dur,type,0,.14); }
+const sfx = {
+  drums:function(){
+    [0,.22,.42,.58,.7,.79,.86,.92,.97,1.01].forEach(function(t){
+      tone(95,.16,"sine",t,.20,55); noiseHit(.05,3000,t,.05,"highpass");
+    });
+    tone(70,.35,"sine",1.12,.24,45); noiseHit(.18,5000,1.12,.10,"highpass");
+  },
+  reveal:function(){
+    tone(65,.7,"sine",0,.26,40); noiseHit(.5,300,0,.14,"lowpass",90);
+    tone(233,.55,"sawtooth",.08,.07); tone(247,.55,"sawtooth",.08,.07);
+    tone(466,.4,"triangle",.35,.10);
+  },
+  fanfare:function(){
+    [523,659,784,1047].forEach(function(n,i){ tone(n,.34,"triangle",i*.13,.16); tone(n/2,.34,"sine",i*.13,.08); });
+    tone(1319,.55,"triangle",.55,.16); tone(1047,.55,"sine",.55,.10);
+    noiseHit(.4,6000,.5,.05,"highpass");
+  },
+  escape:function(){
+    tone(950,.65,"sine",0,.15,260); tone(1425,.65,"triangle",0,.05,390);
+    noiseHit(.55,2400,.05,.08,"bandpass",500);
+    [660,554,440].forEach(function(n,i){ tone(n,.2,"triangle",.45+i*.14,.10); });
+  },
+  tick:function(final){
+    if(final){ tone(1175,.5,"triangle",0,.20); tone(587,.5,"sine",0,.12); noiseHit(.12,4000,0,.08,"highpass"); }
+    else tone(950,.07,"square",0,.07);
+  },
+  join:function(){ tone(587,.14,"sine",0,.13,880); tone(880,.2,"triangle",.1,.12); },
+  confirm:function(){ tone(784,.12,"triangle",0,.13); tone(1175,.22,"triangle",.09,.13); },
+  select:function(){ tone(660,.08,"triangle",0,.10); },
+  box:function(win){
+    noiseHit(.22,900,0,.12,"bandpass",2600);
+    tone(392,.16,"triangle",.05,.12,784);
+    if(win){ [784,988,1175,1568].forEach(function(n,i){ tone(n,.3,"triangle",.18+i*.11,.15); }); noiseHit(.35,6500,.45,.06,"highpass"); }
+    else { tone(330,.28,"triangle",.22,.10,262); }
+  },
+  start:function(){
+    tone(523,.14,"triangle",0,.14); tone(659,.14,"triangle",.13,.14);
+    tone(784,.22,"triangle",.26,.16); noiseHit(.16,5000,.26,.05,"highpass");
+  },
+  timeout:function(){
+    tone(392,.35,"sawtooth",0,.10,196); tone(262,.5,"triangle",.18,.12,131);
+    noiseHit(.3,500,.05,.08,"lowpass",140);
+  },
+  podium:function(){
+    [523,659,784,1047,784,1047,1319].forEach(function(n,i){ tone(n,.36,"triangle",i*.15,.16); tone(n/2,.36,"sine",i*.15,.08); });
+    tone(1568,.7,"triangle",1.1,.16); noiseHit(.5,6500,1.05,.06,"highpass");
+  }
+};
+function toggleSound(btn){
+  soundOn = !soundOn;
+  if(btn){ btn.textContent = soundOn ? "🔊 الصوت" : "🔇 مكتوم"; btn.setAttribute("aria-pressed", String(!soundOn)); }
+  if(soundOn){ unlockAudio(); beep(660,.12); }
+}
+
 function topbarHTML(sub){
   return `<header class="topbar"><div class="topbar-in">
     <span class="wave" aria-hidden>🌊</span><span class="brand">موج</span>
     <span class="sep" aria-hidden></span>
     <span class="sub">${sub ? `<b>السؤال الشاطح</b>${esc(sub)}` : "لعبة أسئلة وكشف للأصدقاء"}</span>
+    <button type="button" class="soundBtn" onclick="toggleSound(this)" aria-label="تشغيل أو كتم الصوت" aria-pressed="${!soundOn}">${soundOn?"🔊 الصوت":"🔇 مكتوم"}</button>
     <a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a>
   </div></header>`;
 }
@@ -595,7 +717,7 @@ async function roomJoin(code, name){
 function enterRoom(){
   App.mode = "room";
   $("#exitBtn").style.display = "block";
-  Room.lastRenderKey = "";
+  Room.lastRenderKey = ""; Room.state = null;
   refreshRoom(true);
   clearInterval(Room.pollTimer);
   Room.pollTimer = setInterval(()=>refreshRoom(false), 2000);
@@ -607,10 +729,29 @@ function leaveRoomUI(){
   App.mode = "home";
   renderHome();
 }
+
+/* أصوات الغرفة: مرة واحدة عند تغيّر الحالة فعليًا، لا مع كل polling.
+   لا صوت عند عرض السؤال السري حتى لا ينكشف الشاطح. */
+function roomTransitionSfx(prev, st){
+  if(!prev || !st) return;
+  const activeCount = s => (s.players||[]).filter(p=>p.active).length;
+  if(st.phase === "lobby" && prev.phase === "lobby" && activeCount(st) > activeCount(prev)) sfx.join();
+  if(st.phase === "vote" && prev.phase !== "vote") sfx.drums();
+  if(st.phase === "reveal" && prev.phase !== "reveal"){
+    sfx.reveal();
+    const caught = !!(st.round_result && st.round_result.caught);
+    setTimeout(()=>{ caught ? sfx.fanfare() : sfx.escape(); }, 650);
+  }
+  const prevBox = prev.box_my_result, nowBox = st.box_my_result;
+  if(st.phase === "box" && (prevBox === null || prevBox === undefined) && nowBox !== null && nowBox !== undefined)
+    sfx.box(nowBox > 0);
+  if(st.phase === "final" && prev.phase !== "final") sfx.podium();
+}
 async function refreshRoom(force){
   if(App.mode !== "room" || !Room.code) return;
   try{
     const st = await rpc("shateh_state", {p_code:Room.code, p_token:Room.token});
+    roomTransitionSfx(Room.state, st);
     Room.state = st;
     const key = JSON.stringify(st) + "|" + (st.phase==="answer" ? (st.my_answer? "sent":"typing") : "");
     if(force || key !== Room.lastRenderKey){
@@ -719,6 +860,7 @@ function renderRoom(st){
       $("#sendAns").addEventListener("click", async ()=>{
         const v = ta.value.trim();
         if(!v){ toast("اكتب إجابتك أولًا"); return; }
+        sfx.confirm();
         try{ await roomAction("shateh_answer",{p_answer:v}); Room.draftAnswer=""; }catch(e){}
       });
     }
@@ -752,10 +894,11 @@ function renderRoom(st){
        ${playersListHTML(st,"voted")}</div>`;
     app.innerHTML = html + footerHTML(); wireHostButtons(app);
     app.querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click", ()=>{
-      Room.draftVote = b.dataset.vote; Room.lastRenderKey=""; renderRoom(Room.state);
+      Room.draftVote = b.dataset.vote; sfx.select(); Room.lastRenderKey=""; renderRoom(Room.state);
     }));
     $("#sendVote").addEventListener("click", async ()=>{
       if(!Room.draftVote) return;
+      sfx.confirm();
       try{ await roomAction("shateh_vote",{p_target:Room.draftVote}); Room.draftVote=null; }catch(e){}
     });
     return;
@@ -859,7 +1002,7 @@ function localNextRound(){
   const g = Local.game;
   g.startRound();
   if(g.phase === "box"){ Local.step="boxPass"; Local.idx=0; }
-  else if(g.phase === "final"){ Local.step="final"; }
+  else if(g.phase === "final"){ Local.step="final"; sfx.podium(); }
   else { Local.step="pass"; Local.idx=0; }
   renderLocal();
 }
@@ -895,6 +1038,7 @@ function renderLocal(){
     $("#sendAns").addEventListener("click", ()=>{
       const v = $("#ans").value.trim();
       if(!v){ toast("اكتب إجابتك أولًا"); return; }
+      sfx.confirm();
       g.answer(i, v);
       if(g.phase === "discuss"){ Local.shuffled = g.shuffledAnswers(); Local.step="discuss"; }
       else { Local.idx++; Local.step="pass"; }
@@ -911,7 +1055,7 @@ function renderLocal(){
       <button class="btn gold" id="toVote" type="button">حسمتوا رأيكم؟ ابدأوا التصويت السري</button></div>`;
     app.innerHTML = html + footerHTML();
     $("#toVote").addEventListener("click", ()=>{
-      g.toVote(); Local.idx=0; Local.step="votePass"; renderLocal();
+      g.toVote(); sfx.drums(); Local.idx=0; Local.step="votePass"; renderLocal();
     });
     return;
   }
@@ -924,12 +1068,17 @@ function renderLocal(){
       `<button class="btn primary" id="sendVote" ${Local.draftVote===null?"disabled":""} type="button">${Local.draftVote===null?"اختر جواب أول":"ثبّت صوتي ومرّر الجوال"}</button></div>`;
     app.innerHTML = html + footerHTML();
     app.querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click", ()=>{
-      Local.draftVote = Number(b.dataset.vote); renderLocal();
+      Local.draftVote = Number(b.dataset.vote); sfx.select(); renderLocal();
     }));
     $("#sendVote").addEventListener("click", ()=>{
       if(Local.draftVote===null) return;
+      sfx.confirm();
       g.vote(i, Local.draftVote);
-      if(g.phase === "reveal") Local.step = "reveal";
+      if(g.phase === "reveal"){
+        Local.step = "reveal"; sfx.reveal();
+        const caught = !!(g.result && g.result.caught);
+        setTimeout(()=>{ caught ? sfx.fanfare() : sfx.escape(); }, 650);
+      }
       else { Local.idx++; Local.step = "votePass"; }
       renderLocal();
     });
@@ -960,7 +1109,7 @@ function renderLocal(){
         <button class="btn gold" id="openBox" type="button">اضغط الصندوق وشف حظك</button></div>`;
       app.innerHTML = html + footerHTML();
       $("#openBox").addEventListener("click", ()=>{
-        Local.boxResult = g.openBox(i);
+        Local.boxResult = g.openBox(i); sfx.box(Local.boxResult > 0);
         renderLocal();
       });
       return;
@@ -971,7 +1120,7 @@ function renderLocal(){
       <button class="btn primary" id="boxNext" type="button">${g.phase==="final"?"شوفوا النتيجة النهائية":"مرّر الجوال للي بعده"}</button></div>`;
     app.innerHTML = html + footerHTML();
     $("#boxNext").addEventListener("click", ()=>{
-      if(g.phase === "final"){ Local.step="final"; }
+      if(g.phase === "final"){ Local.step="final"; sfx.podium(); }
       else { Local.idx++; Local.step="boxPass"; }
       renderLocal();
     });
