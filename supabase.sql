@@ -11,7 +11,7 @@ create table if not exists public.shateh_rooms (
     check (phase in ('lobby','answer','discuss','vote','reveal','restart','box','final','ended')),
   category text not null default 'mixed'
     check (category in ('daily','food','travel','memories','mixed')),
-  total_rounds int not null default 5 check (total_rounds in (3,5,10)),
+  total_rounds int not null default 5 check (total_rounds in (3,5,8,10)),
   bonus boolean not null default true,
   round_no int not null default 0,
   host_id uuid,
@@ -64,7 +64,7 @@ create table if not exists public.shateh_box_opens (
   primary key (room_code, player_id)
 );
 
--- ترحيل آمن لقاعدة قائمة: عمود الصندوق + توسيع خيارات الجولات إلى ٣/٥/١٠
+-- ترحيل آمن لقاعدة قائمة: عمود الصندوق + توسيع خيارات الجولات إلى ٣/٥/٨/١٠
 alter table public.shateh_rooms
   add column if not exists bonus boolean not null default true;
 do $$
@@ -78,7 +78,7 @@ begin
     execute format('alter table public.shateh_rooms drop constraint %I', r.conname);
   end loop;
   alter table public.shateh_rooms
-    add constraint shateh_rooms_total_rounds_check check (total_rounds in (3,5,10));
+    add constraint shateh_rooms_total_rounds_check check (total_rounds in (3,5,8,10));
 end $$;
 
 alter table public.shateh_rooms enable row level security;
@@ -268,7 +268,7 @@ declare
 begin
   if length(trim(coalesce(p_name,''))) = 0 then raise exception 'اكتب اسمك أولًا'; end if;
   if p_category not in ('daily','food','travel','memories','mixed') then p_category := 'mixed'; end if;
-  if p_rounds not in (3,5,10) then p_rounds := 5; end if;
+  if p_rounds not in (3,5,8,10) then p_rounds := 5; end if;
   p_bonus := coalesce(p_bonus, false) and p_rounds in (5,10);
   delete from shateh_rooms where created_at < now() - interval '2 days';
   for i in 1..20 loop
@@ -413,7 +413,7 @@ begin
   if not v_me.is_host then raise exception 'المضيف فقط يقدر يغيّر الإعدادات'; end if;
   if v_room.phase <> 'lobby' then raise exception 'الإعدادات تتغير قبل بدء المباراة فقط'; end if;
   if p_category not in ('daily','food','travel','memories','mixed') then p_category := v_room.category; end if;
-  if p_rounds not in (3,5,10) then p_rounds := v_room.total_rounds; end if;
+  if p_rounds not in (3,5,8,10) then p_rounds := v_room.total_rounds; end if;
   p_bonus := coalesce(p_bonus, false) and p_rounds in (5,10);
   update shateh_rooms set category = p_category, total_rounds = p_rounds, bonus = p_bonus, updated_at = now()
    where code = v_room.code;
