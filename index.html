@@ -88,7 +88,7 @@ label{font-weight:800}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .chip{flex:1 1 auto;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--dim);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;min-height:48px;transition:all .15s}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 8px 20px rgba(0,87,217,.35)}
-#exitBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-end:12px;z-index:60;background:#b3352b;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:800;cursor:pointer;display:none;font-family:var(--font-display);box-shadow:0 8px 20px rgba(179,53,43,.35)}
+#exitBtn{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline-end:12px;z-index:60;min-height:44px;background:#b3352b;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:800;cursor:pointer;display:none;font-family:var(--font-display);box-shadow:0 8px 20px rgba(179,53,43,.35)}
 /* room code tiles */
 .codeTiles{display:flex;justify-content:center;gap:10px;direction:ltr;margin:16px 0 4px}
 .codeTiles span{display:flex;height:80px;width:64px;align-items:center;justify-content:center;border-radius:20px;border-bottom:4px solid var(--blue);font-family:var(--font-display);font-size:48px;font-weight:800;color:var(--blue)}
@@ -204,10 +204,13 @@ details.how ol{font-size:17px;line-height:1.9;margin:4px 0 12px;padding-inline-s
 </div>
 <script>
 "use strict";
-/* ================= بنك الأسئلة =================
-   كل زوج: [سؤال الشلة، سؤال الشاطح المختلف قليلًا] */
+/* ================= بنك الأسئلة (وضع الجوال الواحد فقط) =================
+   كل زوج أصلي: سؤالان متقاربان. groups: مجموعات موضوعية من أزواج متقاربة؛
+   الاقتران عشوائي كل جولة من نفس المجموعة (لا زوج ثابت قابل للبحث)،
+   ودور كل سؤال (سؤال الكل/الشاطح) يُسند عشوائيًا، فمعرفة سؤال لا تكشف الآخر ولا الدور.
+   وضع الغرفة لا يستخدم هذا البنك إطلاقًا: الاختيار خادمي من جدول shateh_questions. */
 const BANK = {
-daily:{label:"يوميات",pairs:[
+daily:{label:"يوميات",groups:[[0,7,17,21],[2,4,10,13,22],[8,11,25],[3,5,12],[9,18,24],[1,6,14,19,23],[15,16,20]],pairs:[
 ["وش أول شي تسويه إذا صحيت من النوم؟","وش آخر شي تسويه قبل ما تنام؟"],
 ["كم مرة تشرب قهوة باليوم؟","كم مرة تشرب شاهي باليوم؟"],
 ["وش تسوي إذا علّق جوالك؟","وش تسوي إذا خلص شحن جوالك؟"],
@@ -235,7 +238,7 @@ daily:{label:"يوميات",pairs:[
 ["وش أكثر شي تنساه إذا طلعت من البيت؟","وش أكثر شي ترجع للبيت عشانه؟"],
 ["إذا تعطلت سيارتك بالطريق وش أول خطوة؟","إذا بنشر كفر سيارتك وش أول خطوة؟"]
 ]},
-food:{label:"أكل",pairs:[
+food:{label:"أكل",groups:[[0,6,8,15,18],[4,12,20,25],[1,9,14,21],[2,11,13,23],[3,5,7,10,22,24],[16,17,19]],pairs:[
 ["وش فطورك المفضل؟","وش عشاك المفضل؟"],
 ["كم ملعقة سكر تحط بالشاهي؟","كم ملعقة سكر تحط بالقهوة؟"],
 ["وش أحلى أكلة تسويها أمك؟","وش أحلى أكلة تعرف تسويها أنت؟"],
@@ -263,7 +266,7 @@ food:{label:"أكل",pairs:[
 ["وش الأكلة اللي تطلبها إذا ما عرفت وش تاكل؟","وش الأكلة اللي تطبخها إذا ما عرفت وش تطبخ؟"],
 ["تحب القهوة العربية ولا المختصة؟ وش طلبك؟","تحب الشاهي الأحمر ولا الأخضر؟ وش طلبك؟"]
 ]},
-travel:{label:"سفر",pairs:[
+travel:{label:"سفر",groups:[[0,6,13,17,21],[1,7,15,22],[2,4,10,12],[3,16,19,23,24],[5,8,11,18],[9,14,20,25]],pairs:[
 ["وش أول مدينة ودك تزورها؟","وش آخر مدينة زرتها؟"],
 ["كم يوم تكفيك الإجازة عادة؟","كم يوم أطول إجازة أخذتها؟"],
 ["وش أول شي تسويه إذا وصلت فندقك؟","وش آخر شي تسويه قبل تطلع من الفندق؟"],
@@ -291,7 +294,7 @@ travel:{label:"سفر",pairs:[
 ["إذا سافرت مع الشلة من اللي يسوق عادة؟","إذا سافرت مع الشلة من اللي يخطط عادة؟"],
 ["وش ذكرى سفر ما تنساها؟","وش سفرة تتمنى تعيدها مثل ما هي؟"]
 ]},
-memories:{label:"ذكريات",pairs:[
+memories:{label:"ذكريات",groups:[[1,5,7,16,21],[11,14,20,24],[0,10,17,19],[2,4,6,18,23],[3,8,22,25],[9,12,13,15]],pairs:[
 ["وش لعبتك المفضلة وأنت صغير؟","وش كرتونك المفضل وأنت صغير؟"],
 ["من كان أقرب صديق لك بالمدرسة؟","من كان معلمك المفضل بالمدرسة؟"],
 ["وش أول جوال امتلكته؟","وش أول سيارة سقتها؟"],
@@ -345,29 +348,46 @@ function roundsChipsHTML(name, current){
          chipsHTML(name, ROUND_OPTIONS.slice(3), current);
 }
 
-/* اختيار زوج أسئلة غير مستخدم في الجلسة؛ used مجموعة مفاتيح "cat:idx" */
-function pickPair(category, used){
+/* اختيار سؤالين عشوائيين من نفس المجموعة الموضوعية (من زوجين أصليين مختلفين)،
+   وإسناد دوري «سؤال الكل/الشاطح» عشوائيًا. used مجموعة مفاتيح أسئلة "cat:pair:side"
+   حتى لا يتكرر سؤال في نفس الجلسة. لا اقتران ثابت: البحث عن سؤال لا يكشف مقابله. */
+function questionPool(category){
   const cats = category === "mixed" ? ["daily","food","travel","memories"] : [category];
-  let pool = [];
-  cats.forEach(c => BANK[c].pairs.forEach((p,i) => pool.push({cat:c, idx:i, normal:p[0], odd:p[1], key:c+":"+i})));
-  let fresh = pool.filter(x => !used.has(x.key));
-  let reset = false;
-  if(!fresh.length){ fresh = pool; reset = true; }
-  const chosen = fresh[Math.floor(Math.random()*fresh.length)];
-  return {normal:chosen.normal, odd:chosen.odd, key:chosen.key, reset:reset};
+  const pool = [];
+  cats.forEach(c => BANK[c].groups.forEach((g, gi) => g.forEach(pi =>
+    BANK[c].pairs[pi].forEach((q, side) =>
+      pool.push({cat:c, group:gi, pair:pi, text:q, key:c+":"+pi+":"+side})))));
+  return pool;
+}
+function pickPair(category, used){
+  const pool = questionPool(category);
+  const firstsFor = usedSet => pool.filter(x => !usedSet.has(x.key) &&
+    pool.some(y => y.cat===x.cat && y.group===x.group && y.pair!==x.pair && !usedSet.has(y.key)));
+  let usedSet = used, reset = false, firsts = firstsFor(usedSet);
+  if(!firsts.length){ reset = true; usedSet = new Set(); firsts = firstsFor(usedSet); }
+  const a = firsts[Math.floor(Math.random()*firsts.length)];
+  const mates = pool.filter(y => y.cat===a.cat && y.group===a.group && y.pair!==a.pair && !usedSet.has(y.key));
+  const b = mates[Math.floor(Math.random()*mates.length)];
+  /* ترتيب السحب عشوائي أصلًا، فالأول سؤال الكل والثاني الشاطح دون دور ثابت لأي سؤال */
+  return {normal:a.text, odd:b.text, keys:[a.key, b.key], reset:reset};
 }
 
-/* حساب الكشف: قاعدة صارمة — الشاطح ينكشف فقط إذا أخذ أعلى الأصوات منفردًا */
-function computeReveal(playerCount, oddIdx, votes){
+/* حساب الكشف: قاعدة صارمة — الشاطح ينكشف فقط إذا أخذ أعلى الأصوات منفردًا.
+   active (اختياري): أصوات المنسحبين لا تُحسب، ولا تُحسب أصوات على منسحب،
+   والشاطح المنسحب لا يأخذ نقطة الفلت. يطابق منطق shateh__reveal في SQL. */
+function computeReveal(playerCount, oddIdx, votes, active){
+  const isActive = i => !active || !!active[i];
   const counts = new Array(playerCount).fill(0);
-  votes.forEach(t => { if(t !== null && t !== undefined && t >= 0) counts[t]++; });
+  votes.forEach((t,i) => {
+    if(t !== null && t !== undefined && t >= 0 && isActive(i) && isActive(t)) counts[t]++;
+  });
   const oddVotes = counts[oddIdx];
   let maxOther = 0;
   counts.forEach((c,i) => { if(i !== oddIdx) maxOther = Math.max(maxOther, c); });
   const caught = oddVotes > maxOther && oddVotes > 0;
   const gained = new Array(playerCount).fill(0);
-  votes.forEach((t,i) => { if(t === oddIdx) gained[i] += 1; });
-  if(!caught) gained[oddIdx] += 1;
+  votes.forEach((t,i) => { if(t === oddIdx && isActive(i) && isActive(oddIdx)) gained[i] += 1; });
+  if(!caught && isActive(oddIdx)) gained[oddIdx] += 1;
   return {counts:counts, gained:gained, caught:caught};
 }
 
@@ -403,7 +423,7 @@ class LocalGame{
     this.round = (this.phase === "lobby") ? 1 : this.round + 1;
     const p = pickPair(this.category, this.used);
     if(p.reset){ [...this.used].forEach(k=>{ if(this.category==="mixed" || k.startsWith(this.category+":")) this.used.delete(k); }); }
-    this.used.add(p.key);
+    p.keys.forEach(k=>this.used.add(k));
     this.pair = p;
     this.oddIdx = Math.floor(Math.random()*this.names.length);
     this.answers = this.names.map(()=>null);
@@ -694,7 +714,7 @@ function randId(){
   return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 }
 const Room = {
-  code:null, token:null, joinKey:null, name:"", state:null, pollTimer:null,
+  code:null, token:null, joinKey:null, name:"", state:null, pollTimer:null, pollFails:0,
   draftAnswer:"", draftVote:null, lastRenderKey:"",
   save(){ try{ localStorage.setItem("shateh_room", JSON.stringify({code:this.code, token:this.token, joinKey:this.joinKey, name:this.name})); }catch(e){} },
   load(){ try{ return JSON.parse(localStorage.getItem("shateh_room")||"null"); }catch(e){ return null; } },
@@ -723,17 +743,25 @@ async function roomJoin(code, name){
 function enterRoom(){
   App.mode = "room";
   $("#exitBtn").style.display = "block";
-  Room.lastRenderKey = ""; Room.state = null;
+  Room.lastRenderKey = ""; Room.state = null; Room.pollFails = 0;
   refreshRoom(true);
   clearInterval(Room.pollTimer);
   Room.pollTimer = setInterval(()=>refreshRoom(false), 2000);
 }
-function leaveRoomUI(){
+function leaveRoomUI(prefillCode){
   clearInterval(Room.pollTimer);
-  Room.code = null; Room.state = null; Room.draftAnswer=""; Room.draftVote=null;
+  Room.code = null; Room.state = null; Room.draftAnswer=""; Room.draftVote=null; Room.pollFails = 0;
   $("#exitBtn").style.display = "none";
   App.mode = "home";
-  renderHome();
+  renderHome(prefillCode || "");
+}
+/* جلسة ميتة (رمز غير صالح) أو فشل استطلاع متكرر: رسالة واضحة وعودة للردهة
+   بدل شاشة صامتة قديمة. عند انقطاع الشبكة يبقى المقعد محفوظًا لإعادة الدخول. */
+function roomConnectionLost(deadSession, message){
+  const code = Room.code;
+  if(deadSession) Room.clear();
+  leaveRoomUI(code || "");
+  toast(message);
 }
 
 /* أصوات الغرفة: مرة واحدة عند تغيّر الحالة فعليًا، لا مع كل polling.
@@ -757,6 +785,7 @@ async function refreshRoom(force){
   if(App.mode !== "room" || !Room.code) return;
   try{
     const st = await rpc("shateh_state", {p_code:Room.code, p_token:Room.token});
+    Room.pollFails = 0;
     roomTransitionSfx(Room.state, st);
     Room.state = st;
     const key = JSON.stringify(st) + "|" + (st.phase==="answer" ? (st.my_answer? "sent":"typing") : "");
@@ -765,7 +794,17 @@ async function refreshRoom(force){
       renderRoom(st);
     }
   }catch(e){
-    if(force) toast(e.message);
+    if(App.mode !== "room" || !Room.code) return;
+    if(/انتهت جلستك|الرمز غير صحيح/.test(e.message || "")){
+      roomConnectionLost(true, "انتهت جلستك في الغرفة — ادخل من جديد بالرمز واسمك");
+      return;
+    }
+    Room.pollFails++;
+    if(Room.pollFails >= 4){
+      roomConnectionLost(false, "انقطع الاتصال بالغرفة وما قدرنا نحدّث الحالة — تأكد من النت وادخل من جديد بنفس الرمز، ومقعدك محفوظ");
+    } else if(force || Room.pollFails === 2){
+      toast("الاتصال بالغرفة متعثر… بنحاول مرة ثانية");
+    }
   }
 }
 async function roomAction(fn, args){
@@ -781,8 +820,11 @@ function playersListHTML(st, markField){
     const mark = markField
       ? (p[markField] ? `<span class="done">✓ تم</span>` : (p.active ? `<span class="wait">… ينتظر</span>` : ""))
       : "";
-    const hostBtns = (me.is_host && p.active && p.id !== me.id && (st.phase==="answer"||st.phase==="vote") && markField && !p[markField])
-      ? `<button class="mini skip" data-skip="${p.id}" type="button">تخطّي</button>
+    const canManage = me.is_host && p.active && p.id !== me.id &&
+      ["lobby","answer","discuss","vote","restart"].includes(st.phase);
+    const canSkip = canManage && (st.phase==="answer"||st.phase==="vote") && markField && !p[markField];
+    const hostBtns = canManage
+      ? `${canSkip?`<button class="mini skip" data-skip="${p.id}" type="button">تخطّي</button>`:""}
          <button class="mini remove" data-remove="${p.id}" type="button">إزالة</button>` : "";
     return `<li class="${p.active?"":"out"}"><span class="grow">${esc(p.name)}${p.id===me.id?" (أنت)":""}${p.active?"":" — انسحب"}</span>
       ${p.is_host?`<span class="badge">المضيف</span>`:""}${mark}${hostBtns}
@@ -818,9 +860,15 @@ function renderRoom(st){
       ${me.is_host ? `<h3>نوع الأسئلة</h3>${chipsHTML("cat", CATEGORIES.map(c=>({value:c,label:CATEGORY_LABELS[c]})), st.category)}
         <h3>عدد الجولات</h3>${roundsChipsHTML("rounds", roundOptionValue(st.total_rounds, st.bonus))}
         <button class="btn gold" id="startBtn" ${active.length<3?"disabled":""} type="button">${active.length>=3?`ابدأوا اللعبة (${active.length} لاعبين)`:`بانتظار ${3-active.length} ${3-active.length===1?"لاعب":"لاعبين"} على الأقل`}</button>`
-      : `<p class="bigCenter">دخلت الغرفة — بانتظار صاحب الغرفة يبدأ اللعبة…</p>`}
+      : (!me.active
+          ? `<p class="bigCenter">طلعت من الغرفة — تقدر تدخل من جديد بالرمز، أو ترجع للرئيسية وتفتح غرفة.</p>
+             <button class="btn soft" id="backHome" type="button">🏠 الرجوع للرئيسية</button>`
+          : `<p class="bigCenter">دخلت الغرفة — بانتظار صاحب الغرفة يبدأ اللعبة…</p>`)}
       </div></div>`;
     app.innerHTML = html + footerHTML();
+    wireHostButtons(app);
+    const bh = $("#backHome");
+    if(bh) bh.addEventListener("click", ()=>{ Room.clear(); leaveRoomUI(); });
     if(window.QRCode){ try{ new QRCode($("#qrBox"), {text:link, width:180, height:180}); }catch(e){ $("#qrBox").innerHTML = `<p class="muted" dir="ltr">${esc(link)}</p>`; } }
     else $("#qrBox").innerHTML = `<p class="muted" dir="ltr">${esc(link)}</p>`;
     $("#shareWa").addEventListener("click", ()=>{
@@ -877,12 +925,14 @@ function renderRoom(st){
     html += roundLine + `<div class="qcard playing-card"><div class="qlabel">سؤال الكل</div>
       <div class="qtext">${esc(st.normal_question||"")}</div></div>
       <div class="card"><h2>الأجوبة وصلت!</h2><p class="muted">هذي أجوبة الكل بدون أسماء. اقرأوها بصوت عالٍ، ناقشوا واشكّوا ببعض:</p>
-      <div class="answers">${st.answers.map(a=>`<div class="answerCard playing-card">${esc(a)}</div>`).join("") || `<p class="muted">ما فيه إجابات</p>`}</div></div>`;
+      <div class="answers">${st.answers.map(a=>`<div class="answerCard playing-card">${esc(a)}</div>`).join("") || `<p class="muted">ما فيه إجابات</p>`}</div>
+      ${st.phase==="discuss"?playersListHTML(st,null):""}</div>`;
     if(st.phase === "discuss"){
       html += `<div class="card"><p class="bigCenter">أي جواب ما يركب على السؤال؟</p>
         ${me.is_host ? `<button class="btn gold" id="toVote" type="button">حسمتوا رأيكم؟ ابدأوا التصويت السري</button>`
                      : `<p class="muted">ناقشوا الأجوبة — صاحب الغرفة بيبدأ التصويت إذا حسمتوا رأيكم.</p>`}</div>`;
       app.innerHTML = html + footerHTML();
+      wireHostButtons(app);
       const tv = $("#toVote");
       if(tv) tv.addEventListener("click", ()=>roomAction("shateh_to_vote").catch(()=>{}));
       return;
@@ -917,6 +967,7 @@ function renderRoom(st){
                    : `<p class="muted">بانتظار المضيف…</p>`}
       ${playersListHTML(st,null)}</div>`;
     app.innerHTML = html + footerHTML();
+    wireHostButtons(app);
     const rb = $("#restartBtn");
     if(rb) rb.addEventListener("click", ()=>hostStartRound(st));
     return;
@@ -934,7 +985,7 @@ function renderRoom(st){
         `<div class="answerCard playing-card ${a.is_odd?"odd":""}">${a.skipped?"(تخطّى)":esc(a.answer)}
          <div class="who">${esc(a.name)}${a.is_odd?" • صاحب السؤال الشاطح":""} • أخذ ${(res.counts||{})[a.player_id]||0} ${((res.counts||{})[a.player_id]||0)===1?"صوت":"أصوات"} • ${((res.gained||{})[a.player_id]||0)>0?`+${(res.gained||{})[a.player_id]} نقطة`:"بدون نقاط"}</div></div>`).join("")}</div>
       <h2>ترتيب النقاط</h2>${standingsHTML(st.players.filter(p=>p.active||p.score>0).map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score))}
-      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${st.round_no>=st.total_rounds?(st.bonus?"خلصت الجولات — يلا صناديق الحظ":"خلصت الجولات — شوفوا النتيجة النهائية"):`يلا الجولة ${st.round_no+1}`}</button>`
+      ${me.is_host ? `<button class="btn gold" id="nextBtn" type="button">${active.length<3?"العدد قلّ عن ٣ — إنهاء المباراة وعرض النتيجة":st.round_no>=st.total_rounds?(st.bonus?"خلصت الجولات — يلا صناديق الحظ":"خلصت الجولات — شوفوا النتيجة النهائية"):`يلا الجولة ${st.round_no+1}`}</button>`
                    : `<p class="muted">بانتظار المضيف…</p>`}</div>`;
     app.innerHTML = html + footerHTML();
     const nb = $("#nextBtn");
@@ -986,12 +1037,9 @@ function renderRoom(st){
   }
 }
 async function hostStartRound(st){
-  const used = new Set(st.used || []);
-  const p = pickPair(st.category, used);
+  /* الأسئلة يختارها الخادم سرًا من بنكه؛ المضيف لا يعرف السؤالين ولا يرسلهما */
   try{
-    await roomAction("shateh_start_round", {
-      p_normal_q:p.normal, p_odd_q:p.odd, p_used_key:p.key, p_reset_used:p.reset, p_reset_prefix:(st.category==='mixed'?'':st.category)
-    });
+    await roomAction("shateh_start_round", {});
     Room.draftAnswer=""; Room.draftVote=null;
   }catch(e){}
 }
@@ -1263,6 +1311,7 @@ function renderHome(prefillCode){
   $("#localStart").addEventListener("click", ()=>{
     const names = App.localNames.map(n=>n.trim()).filter(Boolean);
     if(names.length<3){ toast("تحتاجون ٣ لاعبين على الأقل"); return; }
+    if(names.length>12){ toast("الحد الأقصى ١٢ لاعبًا"); return; }
     if(new Set(names).size !== names.length){ toast("الأسماء لازم تكون مختلفة"); return; }
     const o = parseRoundOption(App.localRounds);
     startLocal(names, App.localCat, o.rounds, o.bonus);
@@ -1305,7 +1354,7 @@ if(typeof document !== "undefined" && document.getElementById("app")){
   if(m) toast("اكتب اسمك واضغط «ادخل»");
 }
 if(typeof module !== "undefined" && module.exports){
-  module.exports = {BANK, CATEGORIES, ROUND_OPTIONS, parseRoundOption, roundOptionValue, boxValueFor, pickPair, computeReveal, LocalGame};
+  module.exports = {BANK, CATEGORIES, ROUND_OPTIONS, parseRoundOption, roundOptionValue, boxValueFor, questionPool, pickPair, computeReveal, LocalGame};
 }
 </script>
 </body>
