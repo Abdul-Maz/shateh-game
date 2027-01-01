@@ -8,6 +8,9 @@
 -- المجموعة الموضوعية ويسند الدورين عشوائيًا؛ المضيف لا يعرف السؤالين، وكل عميل
 -- يستلم سؤاله فقط. ترتيب عرض الإجابات عشوائي سري مخزّن لكل جولة
 -- (shateh_answer_order) لا يُشتق من أي مدخلات علنية.
+-- التصويت على الإجابة لا على الاسم: كل إجابة لها مفتاح غامض (answer_key)
+-- يولّده الخادم ويربطه بصاحبها داخليًا فقط؛ العميل يصوّت بالمفتاح ولا يعرف
+-- صاحب أي إجابة قبل الكشف، وترتيب الإجابات ثابت لكل مصوّت ومختلف بينهم.
 -- هذا الملف قابل لإعادة التشغيل (idempotent) ومتوافق مع التثبيت الحالي:
 -- شغّله أولًا ثم انشر index.html الجديد؛ العميل القديم يبقى يعمل مؤقتًا
 -- عبر نسخة توافق من shateh_start_round تتجاهل الأسئلة المرسلة منه.
@@ -89,8 +92,14 @@ create table if not exists public.shateh_answer_order (
   round_no int not null,
   player_id uuid not null,
   sort_key double precision not null,
+  answer_key uuid not null default gen_random_uuid(),
   primary key (room_code, round_no, player_id)
 );
+-- ترحيل قاعدة قائمة: مفتاح غامض لكل إجابة (التصويت على الإجابة لا الاسم)
+alter table public.shateh_answer_order
+  add column if not exists answer_key uuid not null default gen_random_uuid();
+create unique index if not exists shateh_answer_order_key_idx
+  on public.shateh_answer_order(answer_key);
 
 -- ترحيل آمن لقاعدة قائمة: عمود الصندوق + توسيع خيارات الجولات إلى ٣/٥/٨/١٠
 alter table public.shateh_rooms
@@ -398,13 +407,13 @@ create or replace function public.shateh__assign_answer_order(p_code text, p_rou
 returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into shateh_answer_order(room_code, round_no, player_id, sort_key)
-  select p_code, p_round, p.id, random() from shateh_players p
+  insert into shateh_answer_order(room_code, round_no, player_id, sort_key, answer_key)
+  select p_code, p_round, p.id, random(), gen_random_uuid() from shateh_players p
    where p.room_code = p_code and p.active
    order by p.id
   on conflict (room_code, round_no, player_id) do nothing;
-  insert into shateh_answer_order(room_code, round_no, player_id, sort_key)
-  select a.room_code, a.round_no, a.player_id, random() from shateh_answers a
+  insert into shateh_answer_order(room_code, round_no, player_id, sort_key, answer_key)
+  select a.room_code, a.round_no, a.player_id, random(), gen_random_uuid() from shateh_answers a
    where a.room_code = p_code and a.round_no = p_round
    order by a.player_id
   on conflict (room_code, round_no, player_id) do nothing;
@@ -700,9 +709,23 @@ begin
     perform shateh__assign_answer_order(v_room.code, v_room.round_no);
   end if;
 
-  if v_room.phase in ('discuss','vote') then
+  if v_room.phase = 'discuss' then
     -- إجابات فقط بلا أصحاب، بترتيب عشوائي سري مخزّن خادميًا
     select coalesce(jsonb_agg(a.answer order by o.sort_key), '[]'::jsonb)
+      into v_answers
+      from shateh_answers a
+      join shateh_players p on p.id = a.player_id and p.active
+      join shateh_answer_order o
+        on o.room_code = a.room_code and o.round_no = a.round_no and o.player_id = a.player_id
+     where a.room_code = v_room.code and a.round_no = v_room.round_no
+       and not a.skipped and length(trim(a.answer)) > 0;
+  elsif v_room.phase = 'vote' then
+    -- التصويت على الإجابة: مفتاح غامض + نص + علامة «إجابتك» لصاحبها فقط،
+    -- بترتيب عشوائي ثابت لهذا المصوّت (مشتق من المفتاح السري وهويته خادميًا)
+    -- ومختلف بين المصوّتين، ولا يُكشف صاحب أي إجابة أخرى قبل الكشف
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'key', o.answer_key, 'text', a.answer, 'mine', a.player_id = v_me.id)
+        order by md5(o.sort_key::text || ':' || v_me.id::text)), '[]'::jsonb)
       into v_answers
       from shateh_answers a
       join shateh_players p on p.id = a.player_id and p.active
@@ -713,7 +736,16 @@ begin
   elsif v_room.phase in ('reveal','final','ended','box') then
     select coalesce(jsonb_agg(jsonb_build_object(
         'player_id', p.id, 'name', p.name, 'answer', a.answer, 'skipped', a.skipped,
-        'is_odd', p.id = v_room.odd_id)
+        'is_odd', p.id = v_room.odd_id,
+        'vote_count', (select count(*)::int from shateh_votes v
+                        join shateh_players voter on voter.id = v.voter_id and voter.active
+                       where v.room_code = a.room_code and v.round_no = a.round_no
+                         and v.target_id = a.player_id),
+        'voters', coalesce((select jsonb_agg(voter.name order by voter.created_at)
+                        from shateh_votes v
+                        join shateh_players voter on voter.id = v.voter_id and voter.active
+                       where v.room_code = a.room_code and v.round_no = a.round_no
+                         and v.target_id = a.player_id), '[]'::jsonb))
         order by o.sort_key), '[]'::jsonb)
       into v_answers
       from shateh_answers a
@@ -747,7 +779,10 @@ begin
     'my_answer', (select a.answer from shateh_answers a
                    where a.room_code = v_room.code and a.round_no = v_room.round_no
                      and a.player_id = v_me.id and not a.skipped),
-    'my_vote', (select v.target_id from shateh_votes v
+    'my_vote', (select o.answer_key from shateh_votes v
+                 join shateh_answer_order o
+                   on o.room_code = v.room_code and o.round_no = v.round_no
+                  and o.player_id = v.target_id
                  where v.room_code = v_room.code and v.round_no = v_room.round_no
                    and v.voter_id = v_me.id),
     'round_result', case when v_room.phase in ('reveal','box','final')
@@ -924,21 +959,29 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
-create or replace function public.shateh_vote(p_code text, p_token text, p_target uuid)
+-- التصويت على الإجابة بمفتاحها الغامض؛ الخادم وحده يربط المفتاح بصاحب
+-- الإجابة داخليًا، فلا يعرف المصوّت صاحب أي إجابة قبل الكشف
+drop function if exists public.shateh_vote(text, text, uuid);
+create or replace function public.shateh_vote(p_code text, p_token text, p_answer_key text)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_me shateh_players; v_room shateh_rooms;
+declare v_me shateh_players; v_room shateh_rooms; v_target uuid;
 begin
   v_me := shateh__auth(p_code, p_token);
   select * into v_room from shateh_rooms where code = v_me.room_code;
   if v_room.phase <> 'vote' then raise exception 'انتهى وقت التصويت'; end if;
   if not v_me.active then raise exception 'أنت خارج هذه المباراة'; end if;
-  if p_target = v_me.id then raise exception 'ما تقدر تصوّت على نفسك'; end if;
-  if not exists (select 1 from shateh_players
-                  where id = p_target and room_code = v_room.code and active) then
-    raise exception 'هذا اللاعب مو موجود في الغرفة';
-  end if;
+  select o.player_id into v_target
+    from shateh_answer_order o
+    join shateh_answers a
+      on a.room_code = o.room_code and a.round_no = o.round_no
+     and a.player_id = o.player_id and not a.skipped and length(trim(a.answer)) > 0
+    join shateh_players owner on owner.id = o.player_id and owner.active
+   where o.room_code = v_room.code and o.round_no = v_room.round_no
+     and o.answer_key::text = p_answer_key;
+  if v_target is null then raise exception 'هذي الإجابة مو موجودة'; end if;
+  if v_target = v_me.id then raise exception 'ما تقدر تصوّت على إجابتك'; end if;
   insert into shateh_votes(room_code, round_no, voter_id, target_id, skipped)
-    values (v_room.code, v_room.round_no, v_me.id, p_target, false)
+    values (v_room.code, v_room.round_no, v_me.id, v_target, false)
     on conflict (room_code, round_no, voter_id)
     do update set target_id = excluded.target_id, skipped = false;
   perform shateh__maybe_advance(v_room.code);
@@ -1064,7 +1107,7 @@ grant execute on function public.shateh_start_round(text,text) to anon, authenti
 grant execute on function public.shateh_start_round(text,text,text,text,text,boolean,text) to anon, authenticated;
 grant execute on function public.shateh_answer(text,text,text) to anon, authenticated;
 grant execute on function public.shateh_to_vote(text,text) to anon, authenticated;
-grant execute on function public.shateh_vote(text,text,uuid) to anon, authenticated;
+grant execute on function public.shateh_vote(text,text,text) to anon, authenticated;
 grant execute on function public.shateh_skip_player(text,text,uuid) to anon, authenticated;
 grant execute on function public.shateh_remove_player(text,text,uuid) to anon, authenticated;
 grant execute on function public.shateh_leave(text,text) to anon, authenticated;
